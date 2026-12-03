@@ -10,7 +10,7 @@
     "action": "rotate:lr（左右互换 FL↔FR、RL↔RR）",
     "lapsAfterSwap": 6,
     "line": "racing",
-    "generatedAt": "2026-12-03T08:42:18.094Z"
+    "generatedAt": "2026-12-03T17:56:57.055Z"
   },
   "annotationSchema": {
     "labelField": "manual_annotation.label",

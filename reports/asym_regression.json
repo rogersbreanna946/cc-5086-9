@@ -1,0 +1,52 @@
+{
+  "asym": {
+    "scenarioId": "asym",
+    "scenarioName": "左右互换 · 磨损不对称胎组",
+    "seed": 99042,
+    "action": "rotate:lr（左右互换 FL↔FR、RL↔RR）",
+    "laps": 6,
+    "lineId": "racing",
+    "label": "wear_migrates_with_identity",
+    "labelZh": "磨损随轮胎身份迁移",
+    "identityMigration": true,
+    "conclusion": "左右互换后，每条标记重肩的增量仍跟随原 tireId（T-W1/T-W2 各自的重肩继续更快磨损），与轮位无关。",
+    "asymTires": [
+      {
+        "tireId": "T-W1",
+        "heavyShoulder": "A",
+        "asymBias": 2.8,
+        "slotBefore": "FL",
+        "slotAfter": "FR",
+        "heavyBeforeMm": 4.62,
+        "heavyAfterMm": 5.764,
+        "heavyDeltaMm": 1.1441,
+        "lightDeltaMm": 0.4086,
+        "identityBound": true
+      },
+      {
+        "tireId": "T-W2",
+        "heavyShoulder": "A",
+        "asymBias": 2.8,
+        "slotBefore": "FR",
+        "slotAfter": "FL",
+        "heavyBeforeMm": 4.48,
+        "heavyAfterMm": 5.47,
+        "heavyDeltaMm": 0.9897,
+        "lightDeltaMm": 0.3535,
+        "identityBound": true
+      }
+    ],
+    "controls": [
+      {
+        "tireId": "T-W3",
+        "heavyDeltaMm": 0.646,
+        "lightDeltaMm": 0.646
+      },
+      {
+        "tireId": "T-W4",
+        "heavyDeltaMm": 0.6173,
+        "lightDeltaMm": 0.6173
+      }
+    ]
+  }
+}

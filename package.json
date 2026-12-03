@@ -8,10 +8,12 @@
     "serve": "python3 -m http.server 8080",
     "open": "python3 -m http.server 8080",
     "gen": "node tools/generate_data.js",
-    "test": "node tests/check.js && node tests/ui_smoke.js",
+    "forensics": "node tests/forensics.js",
+    "investigate": "node tools/investigate.js",
+    "test": "node tests/check.js && node tests/forensics.js && node tests/ui_smoke.js",
     "ui-smoke": "node tests/ui_smoke.js",
     "verify": "python3 tools/verify_review.py",
-    "all": "node tools/generate_data.js && node tests/check.js && node tests/ui_smoke.js && python3 tools/verify_review.py"
+    "all": "node tools/generate_data.js && node tests/check.js && node tests/forensics.js && node tools/investigate.js && node tests/ui_smoke.js && python3 tools/verify_review.py"
   },
   "engines": {
     "node": ">=16"

@@ -1,8 +1,9 @@
 /*!
  * UI 控制器冒烟测试（零依赖，Node 下用最小 DOM/Canvas mock 执行 js/app.js）
  *
- * 环境没有浏览器时，用它验证：app.js 初始化不抛错、63 个元素 ID 契约完整、
- * 五个页签的渲染函数与全部引导按钮流程可跑通、复核台能载入内置冻结场景、
+ * 环境没有浏览器时，用它验证：app.js 初始化不抛错、元素 ID 契约完整、
+ * 六个页签的渲染函数与全部引导按钮流程可跑通、复核台能载入内置冻结场景、
+ * 维修追查页一键追查/回放/回归/导出与主台诊断开关正常、
  * 自动播放 / 冷却动画 / 目标得分与复核联动正常。
  * 运行：node tests/ui_smoke.js
  */
@@ -17,7 +18,9 @@ if (!global.addEventListener) global.addEventListener = () => {};
 global.TireLab = require(path.join(WORK, 'js/core.js'));
 global.ReviewEngine = require(path.join(WORK, 'js/review.js'));
 global.Charts = require(path.join(WORK, 'js/charts.js'));
+global.Forensics = require(path.join(WORK, 'js/diagnostics.js'));
 require(path.join(WORK, 'data/practice_scenario.js'));
+require(path.join(WORK, 'data/maintenance_records.js'));
 
 class MockClassList {
   constructor() { this.set = new Set(); }
@@ -63,7 +66,7 @@ function byId(id) { if (!idReg.has(id)) idReg.set(id, new MockEl(id)); return id
 function qAll(sel) {
   if (qCache.has(sel)) return qCache.get(sel);
   let arr = [];
-  if (sel === '.tab') arr = ['main', 'hot', 'asym', 'replace', 'review'].map(t => { const e = new MockEl('tab-' + t); e.dataset.tab = t; return e; });
+  if (sel === '.tab') arr = ['main', 'hot', 'asym', 'replace', 'review', 'forensics'].map(t => { const e = new MockEl('tab-' + t); e.dataset.tab = t; return e; });
   else if (sel === '#line-select button') arr = ['racing', 'balanced', 'conservative'].map(l => { const e = new MockEl('line-' + l); e.dataset.line = l; return e; });
   else if (sel === '[data-rotate]') arr = ['frontRear', 'cross', 'lr'].map(k => { const e = new MockEl('rot-' + k); e.dataset.rotate = k; return e; });
   else if (sel === '#rep-view button') arr = ['identity', 'slot'].map(v => { const e = new MockEl('repview-' + v); e.dataset.view = v; return e; });
@@ -133,6 +136,37 @@ qAll('.tab')[4].dispatch('click');
 qAll('.tab')[0].dispatch('click');
 assert(true, '页签切换不报错');
 
+// ---- 维修追查页（第 6 个页签）----
+qAll('.tab')[5].dispatch('click');
+byId('fg-chk-diag').checked = true;
+byId('fg-chk-thermal').checked = true;
+byId('fg-btn-run').dispatch('click');
+assert(byId('fg-verdict').innerHTML.includes('缓存') && byId('fg-verdict').innerHTML.includes('MIX-MNT-20261203-01'), '追查横幅含缓存根因与维修单号');
+assert((byId('fg-checks').innerHTML.match(/fg-check ok/g) || []).length === 15, '追查 15 项核对全部渲染为 ok');
+assert(byId('fg-first-anomaly').innerHTML.includes('L5') && byId('fg-first-anomaly').innerHTML.includes('FR') && byId('fg-first-anomaly').innerHTML.includes('T-S2'), '首异常定位 L5/FR 命中旧身份 T-S2');
+assert(byId('fg-handoff').innerHTML.includes('RFID-HARD-H1') && byId('fg-handoff').innerHTML.includes('handoff-chain-complete'), '交接链挂载流与 RFID/范围渲染');
+assert(byId('fg-cache-table').innerHTML.includes('tireId') && byId('fg-cache-table').innerHTML.includes('1.5363'), '缓存三策略对照表含 tireId 修复与污染量');
+assert(byId('fg-thermal').innerHTML.includes('漂移') && byId('fg-thermal').innerHTML.includes('1.5685'), '热关断分离卡片含真实热关断数值');
+assert(byId('fg-probe-off').innerHTML.includes('逐位一致'), '探针禁用等价性结论渲染');
+assert(byId('fg-trace').innerHTML.includes('800') && byId('fg-trace').innerHTML.includes('最终轮胎负荷历史') && byId('fg-trace').innerHTML.includes('&quot;seg&quot;: 0'), '诊断链路含 800 分段计数与输入/中间量/负荷历史样例');
+assert(byId('fg-axle-audit').innerHTML.includes('不合理') && byId('fg-axle-audit').innerHTML.includes('FL') && byId('fg-axle-audit').innerHTML.includes('L4->L5'), '前后轮数据交换审计含 FL 首异常与 L4->L5 边界');
+assert(byId('fg-track-max').innerHTML.includes('3800-4000 m'), '赛道最大变化定位 seg19（3800-4000m）');
+assert(byId('fg-regression').innerHTML.includes('wear_migrates_with_identity') && byId('fg-regression').innerHTML.includes('T-W1') && byId('fg-regression').innerHTML.includes('T-W2'), '不对称回归卡含身份迁移标签与双胎');
+assert(byId('fg-ledger').innerHTML.includes('T-S2') && byId('fg-ledger').innerHTML.includes('RFID-SOFT-S2') && byId('fg-ledger').innerHTML.includes('挂载轨迹'), '随胎账本渲染四胎身份/RFID/挂载轨迹');
+byId('fg-btn-replay').dispatch('click');
+assert(byId('fg-status').textContent.includes('15/15'), '回放按钮重跑追查并更新状态（15/15）');
+byId('fg-btn-regression').dispatch('click');
+byId('fg-btn-export').dispatch('click');
+assert(true, '回归/导出按钮流程不报错（无 DOM 下载环境下导出安全降级）');
+// 主台磨耗诊断开关
+byId('chk-main-diag').checked = true;
+byId('chk-main-diag').dispatch('change');
+assert(byId('main-diag-state').textContent.includes('探针：开'), '主台诊断开关开启并挂载 Tracer');
+byId('chk-main-diag').checked = false;
+byId('chk-main-diag').dispatch('change');
+assert(byId('main-diag-state').textContent.includes('探针：关'), '主台诊断开关关闭');
+qAll('.tab')[0].dispatch('click');
+
 setTimeout(() => {
   try {
     assert(Number(byId('lap-now').textContent) >= 5, '自动播放推进主台圈数 >=5（实际 ' + byId('lap-now').textContent + '）');
@@ -155,7 +189,7 @@ setTimeout(() => {
       const after = Number(byId('lap-now').textContent);
       assert(after === before + 3, '冷却动画恰好推进 3 圈（' + before + ' -> ' + after + '）');
       if (errors.length) { console.error('\nUI_SMOKE_FAIL: ' + errors.length + ' 项断言失败'); process.exit(1); }
-      console.log('\nUI_SMOKE_OK：app.js 控制器冒烟全部通过（38 项断言）');
+      console.log('\nUI_SMOKE_OK：app.js 控制器冒烟全部通过（含维修追查页与主台诊断开关断言）');
       process.exit(0);
     }, 4200);
   } catch (e) { console.error('UI_SMOKE_THROW', e); process.exit(1); }

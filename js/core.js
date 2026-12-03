@@ -234,7 +234,8 @@
 
   // ---------------------------------------------------------------- 会话
 
-  function createSession(defOrId) {
+  function createSession(defOrId, options) {
+    options = options || {};
     const def = typeof defOrId === 'string' ? SCENARIO_DEFS[defOrId] : defOrId;
     if (!def) throw new Error('未知胎组场景: ' + defOrId);
     const d = deepClone(def);
@@ -268,6 +269,11 @@
       actions: [],
       flags: { rotated: false, rotationKind: null, swapped: false, replaced: false, baselineDone: false, retestDone: false, reviewRan: false },
       startedAt: new Date(0).toISOString(), // 确定性数据不依赖真实时间
+      // 可选诊断探针（js/diagnostics.js 的 Tracer）；默认不挂载，数值路径完全不受影响
+      tracer: options.tracer || null,
+      diagEnabled: !!options.diagEnabled,
+      // 热模型开关：默认开启；false 时温度史冻结、磨损温度因子取中性 1.0（用于分离缓存错位与温度影响）
+      thermalEnabled: options.thermalEnabled !== false,
     };
     s.baseline = captureBaseline(s);
     addLog(s, '载入胎组「' + d.name + '」，种子 ' + d.seed + '；四只轮胎身份已登记（RFID 核对）。');
@@ -286,6 +292,12 @@
   function addLog(s, msg, kind) {
     s.log.push({ lap: s.lapNo, t: msg, kind: kind || 'info' });
     if (s.log.length > 200) s.log.shift();
+  }
+
+  // 诊断探针出口：未挂载探针或探针关闭时零开销、不改变任何数值
+  function emitTrace(s, kind, payload) {
+    const tr = s.tracer;
+    if (tr && tr.enabled !== false && typeof tr.emit === 'function') tr.emit(kind, payload);
   }
 
   function currentLine(s, override) { return LINES[override || s.lineId] || LINES.balanced; }
@@ -435,6 +447,21 @@
           dtS: round(dt, 3),
         });
 
+        // 诊断记录：本条输入（赛道谱/驾驶线/运动通道）+ 关键中间量（载荷、滑移、功样本）
+        emitTrace(s, 'segment', {
+          lap: lapNo, seg, slot, tireId, lineId: line.id,
+          input: {
+            vKmh: round(vCenterKmh, 2), vNextKmh: round(vNextKmh, 2),
+            axG: round(axG, 3), ayG: round(ayG, 3), kappa, dtS: round(dt, 3),
+          },
+          mid: {
+            pathFactor: round(pathFactor, 4), wheelSpeedKmh: round(wheelSpeedKmh, 2),
+            fzN: round(fz, 1), slipLong: round(slipLong, 4), slipLat: round(slipLat, 4),
+            slipRatioEq: round(slipRatioEq, 4), noise: round(noise, 5),
+            slipSpeedMps: round(slipSpeed, 4), workJ: round(wSample, 2), distKm: round(distSample, 6),
+          },
+        });
+
         // 暂存本段未舍入累计，圈末统一更新温度/磨损（在下方按胎聚合更简单：
         // 这里直接把样本量挂到临时对象）
         t._lapWork = (t._lapWork || 0) + wSample;
@@ -455,12 +482,24 @@
 
       const coolFactor = cooling ? PHYS.tempCoolCooldown : PHYS.tempCoolPerLap;
       const heat = PHYS.tempWorkK * (Wlap / 1000) + PHYS.tempRollHeatC * (cooling ? 0.35 : 1);
-      const tempAfter = PHYS.tempAmbientC + (tempBefore - PHYS.tempAmbientC) * coolFactor + heat;
-      t.tempC = clamp(tempAfter, PHYS.tempAmbientC - 2, 150);
-      const tempPeak = Math.max(tempBefore, t.tempC) + heat * 0.25;
-
-      // 永久磨损：滑移功 × 化合物磨损率 × 温度磨损因子
-      const tempWearFactor = clamp(0.75 + 0.011 * (t.tempC - 70), 0.7, 2.0);
+      // 热模型可由 runLap 选项或会话开关关闭：关闭后温度史冻结在载入值、
+      // 磨损温度因子取中性 1.0，用于把“缓存错位”与“短时温度影响”分离开。
+      const thermalOn = opts.thermalEnabled !== undefined
+        ? opts.thermalEnabled !== false
+        : s.thermalEnabled !== false;
+      let tempPeak;
+      let tempWearFactor;
+      if (thermalOn) {
+        const tempAfter = PHYS.tempAmbientC + (tempBefore - PHYS.tempAmbientC) * coolFactor + heat;
+        t.tempC = clamp(tempAfter, PHYS.tempAmbientC - 2, 150);
+        tempPeak = Math.max(tempBefore, t.tempC) + heat * 0.25;
+        // 永久磨损：滑移功 × 化合物磨损率 × 温度磨损因子
+        tempWearFactor = clamp(0.75 + 0.011 * (t.tempC - 70), 0.7, 2.0);
+      } else {
+        t.tempC = tempBefore;
+        tempPeak = tempBefore;
+        tempWearFactor = 1;
+      }
       const dWear = PHYS.wearK * Wlap * comp.wearRate * tempWearFactor;
       t.lapCount += 1;
 
@@ -509,6 +548,7 @@
       };
       lapTireRecs.push(rec);
       s.lapRecords.push(rec);
+      emitTrace(s, 'lap', rec);
 
       // 清理临时聚合
       delete t._lapWork; delete t._lapDist; delete t._lapFzImpulse; delete t._lapFzMax;

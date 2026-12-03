@@ -1,0 +1,63 @@
+轮胎磨耗旧磨损重现 · 追查结论（由 node tools/investigate.js 确定性生成）
+报告格式：tire-forensics-report/1
+场景：mixed 混合软硬胎试车组，seed=20261203，驾驶线=balanced，10 圈
+
+一、现象与根因
+现象：换胎/换位后旧磨损重新出现：L5 起 FR 轮位报告的 T-H1 磨损跳变为 T-S2 在 L4 的累计磨损水平（约 1.80 mm），RL 对称出现 T-H1 低值错配。
+机制：磨耗求值缓存以轮位 slot 为键保存累计磨损快照；FR↔RL 交换两轮后挂载表更新，但 slot:FR / slot:RL 缓存条目既未失效也未随轮胎身份迁移。L5 求值时槽位缓存命中旧身份条目，把旧胎累计磨损当作新胎基线，叠加新胎单圈增量后输出。
+排温：关闭热模型（温度史冻结、磨损温度因子取中性 1.0）后，slot 键缓存错位的首个异常位置仍是 L5/FR、仍是 T-S2 旧条目命中 T-H1 槽位，跨身份污染量 1.5363 mm（热模型开）→ 1.5685 mm（热关断），漂移仅 0.0322 mm（温度对软硬胎逐圈磨损量级的调制）。这证明“旧磨损重现”的根因是求值缓存按轮位键且换位未失效/未随身份迁移，而非短时温度影响。
+修复：求值缓存改为以 tireId（RFID）为键；或在维修交换时按身份迁移/失效槽位缓存并从按胎号重建的磨耗史取基线。权威台账 js/core.js 本就以 tireId 记账，修复后缓存结果与台账逐圈一致。
+参照：以按胎号（tireId + RFID）重建的磨耗史为参照：tire-following-wear-ledger/1 中每只胎的 entries 跨轮位连续。
+
+二、维修交接与反查范围
+记录：MIX-MNT-20261203-01 混合组第 4 圈后交换两轮：右前软胎 S2 ⇄ 左后硬胎 H1
+范围判定：mode=handoff-chain-complete applicable=true
+从维修交接反查错误轮位仅在以下条件同时满足时可直接定罪：①每次换位都有带 RFID 的交接记录且圈次/轮位可对齐；②动作按时间有序、无漏记；③求值缓存与台账消费同一条挂载链。UI 临时换位未补维修单、RFID 冲突或记录缺失时，反查只能给出候选轮位；最终裁决必须以按 tireId（胎号/RFID）重建的磨耗史为参照。
+反查：交接链显示 L5 右前 FR 应挂载 T-H1（MIX-MNT-20261203-01）；异常读数携带的身份是 T-S2，该胎在 L5 实际位于 左后 RL。即旧磨损属于被换走的身份，被错误地记到了当前轮位。
+
+三、随胎账本回放
+账本格式：tire-following-wear-ledger/1；核对圈记录 40 条，不匹配 0 条；ok=true
+  MIX-MNT-20261203-01：T-S2 FR -> RL；T-H1 RL -> FR；identityContinuous=true
+
+四、求值缓存对照
+错误实现 slot 键：首异常 L5 · 右前 FR · 求值缓存键 slot:FR 命中旧身份 T-S2 的条目
+  最大绝对误差 1.53631 mm；L10 终值误差 {"FL":{"tireId":"T-S1","reportedWearMm":1.91695,"referenceWearMm":1.9169,"errorMm":0},"FR":{"tireId":"T-H1","reportedWearMm":2.09401,"referenceWearMm":0.5577,"errorMm":1.5363},"RL":{"tireId":"T-S2","reportedWearMm":1.25486,"referenceWearMm":2.7911,"errorMm":-1.5362},"RR":{"tireId":"T-H2","reportedWearMm":2.24934,"referenceWearMm":2.2493,"errorMm":0}}
+修复 tireId 键：最大绝对误差 0.00006 mm；首异常=null
+修复 slot+换位失效：最大绝对误差 0.00006 mm
+
+五、热模型分离
+关闭热模型（温度史冻结、磨损温度因子取中性 1.0）后，slot 键缓存错位的首个异常位置仍是 L5/FR、仍是 T-S2 旧条目命中 T-H1 槽位，跨身份污染量 1.5363 mm（热模型开）→ 1.5685 mm（热关断），漂移仅 0.0322 mm（温度对软硬胎逐圈磨损量级的调制）。这证明“旧磨损重现”的根因是求值缓存按轮位键且换位未失效/未随身份迁移，而非短时温度影响。
+
+六、探针开关等价性
+探针禁用后 lapRecords/telemetry/身份累计完全一致：true
+
+七、前后轮数据交换审计
+磨损律口径首异常：L1 区间 左前 FL（数据来自 左后 RL） ratio=0.294
+台账链口径（事故运行）首异常：前后轮数据交换后 · 左前 FL · 区间 L4->L5 Δ=1.6993 mm
+台账链口径（干净 8 圈对照）标志数：0
+
+八、沿赛道变化定位（20 段 × 200 m）
+热开/关：最大变化分段 19（3800-4000 m）Δ=0.127521 mm
+缓存错位足迹：最大变化分段 19（3800-4000 m）Δ=0.288311 mm
+
+九、不对称回归
+wear_migrates_with_identity identityMigration=true；左右互换后，每条标记重肩的增量仍跟随原 tireId（T-W1/T-W2 各自的重肩继续更快磨损），与轮位无关。
+
+十、核对清单
+[PASS] maintenance-record-present — 维修记录含 FR↔RL 两轮交换与双胎 RFID 交接
+[PASS] ledger-swap-replay-ok — 磨耗账本回放交换两轮：40 条圈记录与重放挂载链全部一致
+[PASS] ledger-identity-continuous — 交换两轮的两只胎账本在换位前后以同一 tireId 连续（轮位轨迹切换）
+[PASS] handoff-scope-complete — 会话动作与维修交接记录完整对齐，交接反查适用
+[PASS] rfid-identity-consistent — 交接单 RFID / 前后挂载与权威 tireId 标识表全部一致
+[PASS] reverse-lookup-diagnosis — 从交接反查：L5/FR 应挂 T-H1，异常旧磨损身份 T-S2 实际在 RL
+[PASS] cache-fault-reproduces — slot 键求值缓存于 L5/FR 命中 T-S2 旧条目，旧磨损重现（误差约 +1.536 mm）
+[PASS] identity-cache-fixes — tireId 键缓存与按胎号重建磨耗史一致（最大误差 0.00006 mm）
+[PASS] invalidate-cache-fixes — 换位即失效 + 权威史重建基线同样消除错位（最大误差 0.00006 mm）
+[PASS] thermal-off-separates — 关闭热模型后缓存错位仍在 L5/FR 以同一对身份复现，污染量 1.5363→1.5685 mm（漂移 0.0322 mm），排除短时温度影响
+[PASS] probes-off-history-identical — 禁用探针重跑的遥测/逐圈记录/身份累计与带探针运行完全一致
+[PASS] axle-swap-first-law-interval — 前后轮数据交换后，磨损律口径首个不合理区间为 FL · L0→L1
+[PASS] axle-chain-boundary-interval — 事故数据交换前后轮后，台账链口径首个不合理区间为 FL · L4→L5（维修边界跨身份跳变）
+[PASS] track-max-located — 同输入热模型对照沿赛道最大变化位于分段 19（3800-4000 m）
+[PASS] asym-regression-migration — 左右互换不对称胎回归通过：磨损随轮胎身份迁移（wear_migrates_with_identity）
+
+总判定：PASS

@@ -1,0 +1,1114 @@
+{
+  "format": "tire-following-wear-ledger/1",
+  "runId": "mixed-incident-MIX-MNT-20261203-01",
+  "scenarioId": "mixed",
+  "seed": 20261203,
+  "baselineMount": {
+    "FL": "T-S1",
+    "FR": "T-S2",
+    "RL": "T-H1",
+    "RR": "T-H2"
+  },
+  "finalMount": {
+    "FL": "T-S1",
+    "FR": "T-H1",
+    "RL": "T-S2",
+    "RR": "T-H2"
+  },
+  "tireMountTrail": [
+    {
+      "tireId": "T-S1",
+      "trail": [
+        {
+          "lap": 0,
+          "slot": "FL"
+        },
+        {
+          "lap": 1,
+          "slot": "FL"
+        },
+        {
+          "lap": 2,
+          "slot": "FL"
+        },
+        {
+          "lap": 3,
+          "slot": "FL"
+        },
+        {
+          "lap": 4,
+          "slot": "FL"
+        },
+        {
+          "lap": 5,
+          "slot": "FL"
+        },
+        {
+          "lap": 6,
+          "slot": "FL"
+        },
+        {
+          "lap": 7,
+          "slot": "FL"
+        },
+        {
+          "lap": 8,
+          "slot": "FL"
+        },
+        {
+          "lap": 9,
+          "slot": "FL"
+        },
+        {
+          "lap": 10,
+          "slot": "FL"
+        }
+      ]
+    },
+    {
+      "tireId": "T-S2",
+      "trail": [
+        {
+          "lap": 0,
+          "slot": "RL"
+        },
+        {
+          "lap": 1,
+          "slot": "FR"
+        },
+        {
+          "lap": 2,
+          "slot": "FR"
+        },
+        {
+          "lap": 3,
+          "slot": "FR"
+        },
+        {
+          "lap": 4,
+          "slot": "FR"
+        },
+        {
+          "lap": 5,
+          "slot": "RL"
+        },
+        {
+          "lap": 6,
+          "slot": "RL"
+        },
+        {
+          "lap": 7,
+          "slot": "RL"
+        },
+        {
+          "lap": 8,
+          "slot": "RL"
+        },
+        {
+          "lap": 9,
+          "slot": "RL"
+        },
+        {
+          "lap": 10,
+          "slot": "RL"
+        }
+      ]
+    },
+    {
+      "tireId": "T-H1",
+      "trail": [
+        {
+          "lap": 0,
+          "slot": "FR"
+        },
+        {
+          "lap": 1,
+          "slot": "RL"
+        },
+        {
+          "lap": 2,
+          "slot": "RL"
+        },
+        {
+          "lap": 3,
+          "slot": "RL"
+        },
+        {
+          "lap": 4,
+          "slot": "RL"
+        },
+        {
+          "lap": 5,
+          "slot": "FR"
+        },
+        {
+          "lap": 6,
+          "slot": "FR"
+        },
+        {
+          "lap": 7,
+          "slot": "FR"
+        },
+        {
+          "lap": 8,
+          "slot": "FR"
+        },
+        {
+          "lap": 9,
+          "slot": "FR"
+        },
+        {
+          "lap": 10,
+          "slot": "FR"
+        }
+      ]
+    },
+    {
+      "tireId": "T-H2",
+      "trail": [
+        {
+          "lap": 0,
+          "slot": "RR"
+        },
+        {
+          "lap": 1,
+          "slot": "RR"
+        },
+        {
+          "lap": 2,
+          "slot": "RR"
+        },
+        {
+          "lap": 3,
+          "slot": "RR"
+        },
+        {
+          "lap": 4,
+          "slot": "RR"
+        },
+        {
+          "lap": 5,
+          "slot": "RR"
+        },
+        {
+          "lap": 6,
+          "slot": "RR"
+        },
+        {
+          "lap": 7,
+          "slot": "RR"
+        },
+        {
+          "lap": 8,
+          "slot": "RR"
+        },
+        {
+          "lap": 9,
+          "slot": "RR"
+        },
+        {
+          "lap": 10,
+          "slot": "RR"
+        }
+      ]
+    }
+  ],
+  "tires": {
+    "T-S1": {
+      "tireId": "T-S1",
+      "rfid": "RFID-SOFT-S1",
+      "label": "软胎 S1（新）",
+      "compound": "soft",
+      "asymBias": 1,
+      "heavyShoulder": "A",
+      "accountingKey": "tireId",
+      "initial": {
+        "slot": "FL",
+        "ageKm": 24,
+        "wearMm": 0.3,
+        "shoulders": {
+          "A": 0.3,
+          "B": 0.3
+        },
+        "tempC": 34
+      },
+      "final": {
+        "slot": "FL",
+        "ageKm": 64,
+        "wearMm": 1.9169,
+        "shoulders": {
+          "A": 1.9169368591113722,
+          "B": 1.9169368591113722
+        },
+        "tempC": 99.76
+      },
+      "entries": [
+        {
+          "lap": 1,
+          "interval": "L0->L1",
+          "slot": "FL",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 3.9997,
+          "slipWorkJ": 2553142.8,
+          "tempBeforeC": 34,
+          "tempC": 59.2,
+          "wearBeforeMm": 0.3,
+          "wearAfterMm": 0.4163,
+          "dWearMm": 0.11635,
+          "shoulderAmm": 0.4163,
+          "shoulderBmm": 0.4163,
+          "gripPct": 90.1
+        },
+        {
+          "lap": 2,
+          "interval": "L1->L2",
+          "slot": "FL",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 3.9997,
+          "slipWorkJ": 2553217.9,
+          "tempBeforeC": 59.2,
+          "tempC": 74.82,
+          "wearBeforeMm": 0.4163,
+          "wearAfterMm": 0.5498,
+          "dWearMm": 0.13348,
+          "shoulderAmm": 0.5498,
+          "shoulderBmm": 0.5498,
+          "gripPct": 89.5
+        },
+        {
+          "lap": 3,
+          "interval": "L2->L3",
+          "slot": "FL",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 3.9997,
+          "slipWorkJ": 2555218.1,
+          "tempBeforeC": 74.82,
+          "tempC": 84.53,
+          "wearBeforeMm": 0.5498,
+          "wearAfterMm": 0.7012,
+          "dWearMm": 0.15134,
+          "shoulderAmm": 0.7012,
+          "shoulderBmm": 0.7012,
+          "gripPct": 90.1
+        },
+        {
+          "lap": 4,
+          "interval": "L3->L4",
+          "slot": "FL",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 3.9997,
+          "slipWorkJ": 2554053.2,
+          "tempBeforeC": 84.53,
+          "tempC": 90.53,
+          "wearBeforeMm": 0.7012,
+          "wearAfterMm": 0.8634,
+          "dWearMm": 0.16226,
+          "shoulderAmm": 0.8634,
+          "shoulderBmm": 0.8634,
+          "gripPct": 79.1
+        },
+        {
+          "lap": 5,
+          "interval": "L4->L5",
+          "slot": "FL",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 3.9997,
+          "slipWorkJ": 2555879.5,
+          "tempBeforeC": 90.53,
+          "tempC": 94.27,
+          "wearBeforeMm": 0.8634,
+          "wearAfterMm": 1.0326,
+          "dWearMm": 0.16922,
+          "shoulderAmm": 1.0326,
+          "shoulderBmm": 1.0326,
+          "gripPct": 72
+        },
+        {
+          "lap": 6,
+          "interval": "L5->L6",
+          "slot": "FL",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 3.9997,
+          "slipWorkJ": 2553618.7,
+          "tempBeforeC": 94.27,
+          "tempC": 96.57,
+          "wearBeforeMm": 1.0326,
+          "wearAfterMm": 1.2059,
+          "dWearMm": 0.17327,
+          "shoulderAmm": 1.2059,
+          "shoulderBmm": 1.2059,
+          "gripPct": 67.5
+        },
+        {
+          "lap": 7,
+          "interval": "L6->L7",
+          "slot": "FL",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 3.9997,
+          "slipWorkJ": 2554354.9,
+          "tempBeforeC": 96.57,
+          "tempC": 98,
+          "wearBeforeMm": 1.2059,
+          "wearAfterMm": 1.3818,
+          "dWearMm": 0.17594,
+          "shoulderAmm": 1.3818,
+          "shoulderBmm": 1.3818,
+          "gripPct": 64.5
+        },
+        {
+          "lap": 8,
+          "interval": "L7->L8",
+          "slot": "FL",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 3.9997,
+          "slipWorkJ": 2555427,
+          "tempBeforeC": 98,
+          "tempC": 98.9,
+          "wearBeforeMm": 1.3818,
+          "wearAfterMm": 1.5595,
+          "dWearMm": 0.17766,
+          "shoulderAmm": 1.5595,
+          "shoulderBmm": 1.5595,
+          "gripPct": 62.4
+        },
+        {
+          "lap": 9,
+          "interval": "L8->L9",
+          "slot": "FL",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 3.9997,
+          "slipWorkJ": 2553053.3,
+          "tempBeforeC": 98.9,
+          "tempC": 99.44,
+          "wearBeforeMm": 1.5595,
+          "wearAfterMm": 1.738,
+          "dWearMm": 0.17847,
+          "shoulderAmm": 1.738,
+          "shoulderBmm": 1.738,
+          "gripPct": 60.9
+        },
+        {
+          "lap": 10,
+          "interval": "L9->L10",
+          "slot": "FL",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 3.9997,
+          "slipWorkJ": 2551759.8,
+          "tempBeforeC": 99.44,
+          "tempC": 99.76,
+          "wearBeforeMm": 1.738,
+          "wearAfterMm": 1.9169,
+          "dWearMm": 0.17896,
+          "shoulderAmm": 1.9169,
+          "shoulderBmm": 1.9169,
+          "gripPct": 59.7
+        }
+      ],
+      "totals": {
+        "sessionKm": 39.997,
+        "sessionSlipWorkJ": 25539725.2,
+        "sessionWearDeltaMm": 1.61694
+      }
+    },
+    "T-S2": {
+      "tireId": "T-S2",
+      "rfid": "RFID-SOFT-S2",
+      "label": "软胎 S2（用过）",
+      "compound": "soft",
+      "asymBias": 1,
+      "heavyShoulder": "A",
+      "accountingKey": "tireId",
+      "initial": {
+        "slot": "FR",
+        "ageKm": 326,
+        "wearMm": 1.18,
+        "shoulders": {
+          "A": 1.18,
+          "B": 1.18
+        },
+        "tempC": 41
+      },
+      "final": {
+        "slot": "RL",
+        "ageKm": 366,
+        "wearMm": 2.7911,
+        "shoulders": {
+          "A": 2.7911384158526804,
+          "B": 2.7911384158526804
+        },
+        "tempC": 97.17
+      },
+      "entries": [
+        {
+          "lap": 1,
+          "interval": "L0->L1",
+          "slot": "FR",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 4.0003,
+          "slipWorkJ": 2702431.4,
+          "tempBeforeC": 41,
+          "tempC": 64.88,
+          "wearBeforeMm": 1.18,
+          "wearAfterMm": 1.3031,
+          "dWearMm": 0.12315,
+          "shoulderAmm": 1.3031,
+          "shoulderBmm": 1.3031,
+          "gripPct": 85.9
+        },
+        {
+          "lap": 2,
+          "interval": "L1->L2",
+          "slot": "FR",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 4.0003,
+          "slipWorkJ": 2703904.3,
+          "tempBeforeC": 64.88,
+          "tempC": 79.7,
+          "wearBeforeMm": 1.3031,
+          "wearAfterMm": 1.454,
+          "dWearMm": 0.1508,
+          "shoulderAmm": 1.454,
+          "shoulderBmm": 1.454,
+          "gripPct": 85.6
+        },
+        {
+          "lap": 3,
+          "interval": "L2->L3",
+          "slot": "FR",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 4.0003,
+          "slipWorkJ": 2704986.7,
+          "tempBeforeC": 79.7,
+          "tempC": 88.9,
+          "wearBeforeMm": 1.454,
+          "wearAfterMm": 1.6226,
+          "dWearMm": 0.16868,
+          "shoulderAmm": 1.6226,
+          "shoulderBmm": 1.6226,
+          "gripPct": 78.5
+        },
+        {
+          "lap": 4,
+          "interval": "L3->L4",
+          "slot": "FR",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 4.0003,
+          "slipWorkJ": 2706320.9,
+          "tempBeforeC": 88.9,
+          "tempC": 94.61,
+          "wearBeforeMm": 1.6226,
+          "wearAfterMm": 1.8025,
+          "dWearMm": 0.17984,
+          "shoulderAmm": 1.8025,
+          "shoulderBmm": 1.8025,
+          "gripPct": 68.4
+        },
+        {
+          "lap": 5,
+          "interval": "L4->L5",
+          "slot": "RL",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 3.9997,
+          "slipWorkJ": 2426915.1,
+          "tempBeforeC": 94.61,
+          "tempC": 95.64,
+          "wearBeforeMm": 1.8025,
+          "wearAfterMm": 1.9655,
+          "dWearMm": 0.16306,
+          "shoulderAmm": 1.9655,
+          "shoulderBmm": 1.9655,
+          "gripPct": 66.2
+        },
+        {
+          "lap": 6,
+          "interval": "L5->L6",
+          "slot": "RL",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 3.9997,
+          "slipWorkJ": 2427937.7,
+          "tempBeforeC": 95.64,
+          "tempC": 96.29,
+          "wearBeforeMm": 1.9655,
+          "wearAfterMm": 2.1298,
+          "dWearMm": 0.16425,
+          "shoulderAmm": 2.1298,
+          "shoulderBmm": 2.1298,
+          "gripPct": 64.5
+        },
+        {
+          "lap": 7,
+          "interval": "L6->L7",
+          "slot": "RL",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 3.9997,
+          "slipWorkJ": 2427198.7,
+          "tempBeforeC": 96.29,
+          "tempC": 96.68,
+          "wearBeforeMm": 2.1298,
+          "wearAfterMm": 2.2947,
+          "dWearMm": 0.16489,
+          "shoulderAmm": 2.2947,
+          "shoulderBmm": 2.2947,
+          "gripPct": 63.3
+        },
+        {
+          "lap": 8,
+          "interval": "L7->L8",
+          "slot": "RL",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 3.9997,
+          "slipWorkJ": 2426119.1,
+          "tempBeforeC": 96.68,
+          "tempC": 96.92,
+          "wearBeforeMm": 2.2947,
+          "wearAfterMm": 2.4599,
+          "dWearMm": 0.16522,
+          "shoulderAmm": 2.4599,
+          "shoulderBmm": 2.4599,
+          "gripPct": 62.3
+        },
+        {
+          "lap": 9,
+          "interval": "L8->L9",
+          "slot": "RL",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 3.9997,
+          "slipWorkJ": 2425692.3,
+          "tempBeforeC": 96.92,
+          "tempC": 97.06,
+          "wearBeforeMm": 2.4599,
+          "wearAfterMm": 2.6253,
+          "dWearMm": 0.16544,
+          "shoulderAmm": 2.6253,
+          "shoulderBmm": 2.6253,
+          "gripPct": 61.4
+        },
+        {
+          "lap": 10,
+          "interval": "L9->L10",
+          "slot": "RL",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 3.9997,
+          "slipWorkJ": 2428095.7,
+          "tempBeforeC": 97.06,
+          "tempC": 97.17,
+          "wearBeforeMm": 2.6253,
+          "wearAfterMm": 2.7911,
+          "dWearMm": 0.1658,
+          "shoulderAmm": 2.7911,
+          "shoulderBmm": 2.7911,
+          "gripPct": 60.7
+        }
+      ],
+      "totals": {
+        "sessionKm": 39.999,
+        "sessionSlipWorkJ": 25379602,
+        "sessionWearDeltaMm": 1.61114
+      }
+    },
+    "T-H1": {
+      "tireId": "T-H1",
+      "rfid": "RFID-HARD-H1",
+      "label": "硬胎 H1（新）",
+      "compound": "hard",
+      "asymBias": 1,
+      "heavyShoulder": "A",
+      "accountingKey": "tireId",
+      "initial": {
+        "slot": "RL",
+        "ageKm": 12,
+        "wearMm": 0.12,
+        "shoulders": {
+          "A": 0.12,
+          "B": 0.12
+        },
+        "tempC": 31
+      },
+      "final": {
+        "slot": "FR",
+        "ageKm": 52,
+        "wearMm": 0.5577,
+        "shoulders": {
+          "A": 0.5577398947380238,
+          "B": 0.5577398947380238
+        },
+        "tempC": 87.42
+      },
+      "entries": [
+        {
+          "lap": 1,
+          "interval": "L0->L1",
+          "slot": "RL",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 3.9997,
+          "slipWorkJ": 1878865.7,
+          "tempBeforeC": 31,
+          "tempC": 51.27,
+          "wearBeforeMm": 0.12,
+          "wearAfterMm": 0.1542,
+          "dWearMm": 0.03425,
+          "shoulderAmm": 0.1542,
+          "shoulderBmm": 0.1542,
+          "gripPct": 82.1
+        },
+        {
+          "lap": 2,
+          "interval": "L1->L2",
+          "slot": "RL",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 3.9997,
+          "slipWorkJ": 1878681.6,
+          "tempBeforeC": 51.27,
+          "tempC": 63.84,
+          "wearBeforeMm": 0.1542,
+          "wearAfterMm": 0.1885,
+          "dWearMm": 0.03424,
+          "shoulderAmm": 0.1885,
+          "shoulderBmm": 0.1885,
+          "gripPct": 81.9
+        },
+        {
+          "lap": 3,
+          "interval": "L2->L3",
+          "slot": "RL",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 3.9997,
+          "slipWorkJ": 1877781.6,
+          "tempBeforeC": 63.84,
+          "tempC": 71.62,
+          "wearBeforeMm": 0.1885,
+          "wearAfterMm": 0.226,
+          "dWearMm": 0.03754,
+          "shoulderAmm": 0.226,
+          "shoulderBmm": 0.226,
+          "gripPct": 81.7
+        },
+        {
+          "lap": 4,
+          "interval": "L3->L4",
+          "slot": "RL",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 3.9997,
+          "slipWorkJ": 1878957,
+          "tempBeforeC": 71.62,
+          "tempC": 76.45,
+          "wearBeforeMm": 0.226,
+          "wearAfterMm": 0.2662,
+          "dWearMm": 0.04017,
+          "shoulderAmm": 0.2662,
+          "shoulderBmm": 0.2662,
+          "gripPct": 81.6
+        },
+        {
+          "lap": 5,
+          "interval": "L4->L5",
+          "slot": "FR",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 4.0003,
+          "slipWorkJ": 2035947.8,
+          "tempBeforeC": 76.45,
+          "tempC": 80.86,
+          "wearBeforeMm": 0.2662,
+          "wearAfterMm": 0.3123,
+          "dWearMm": 0.0461,
+          "shoulderAmm": 0.3123,
+          "shoulderBmm": 0.3123,
+          "gripPct": 81.4
+        },
+        {
+          "lap": 6,
+          "interval": "L5->L6",
+          "slot": "FR",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 4.0003,
+          "slipWorkJ": 2036963.2,
+          "tempBeforeC": 80.86,
+          "tempC": 83.61,
+          "wearBeforeMm": 0.3123,
+          "wearAfterMm": 0.36,
+          "dWearMm": 0.04772,
+          "shoulderAmm": 0.36,
+          "shoulderBmm": 0.36,
+          "gripPct": 81.2
+        },
+        {
+          "lap": 7,
+          "interval": "L6->L7",
+          "slot": "FR",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 4.0003,
+          "slipWorkJ": 2037727.7,
+          "tempBeforeC": 83.61,
+          "tempC": 85.32,
+          "wearBeforeMm": 0.36,
+          "wearAfterMm": 0.4088,
+          "dWearMm": 0.04874,
+          "shoulderAmm": 0.4088,
+          "shoulderBmm": 0.4088,
+          "gripPct": 81
+        },
+        {
+          "lap": 8,
+          "interval": "L7->L8",
+          "slot": "FR",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 4.0003,
+          "slipWorkJ": 2036355.9,
+          "tempBeforeC": 85.32,
+          "tempC": 86.36,
+          "wearBeforeMm": 0.4088,
+          "wearAfterMm": 0.4581,
+          "dWearMm": 0.04931,
+          "shoulderAmm": 0.4581,
+          "shoulderBmm": 0.4581,
+          "gripPct": 80.7
+        },
+        {
+          "lap": 9,
+          "interval": "L8->L9",
+          "slot": "FR",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 4.0003,
+          "slipWorkJ": 2037084.8,
+          "tempBeforeC": 86.36,
+          "tempC": 87.02,
+          "wearBeforeMm": 0.4581,
+          "wearAfterMm": 0.5078,
+          "dWearMm": 0.04972,
+          "shoulderAmm": 0.5078,
+          "shoulderBmm": 0.5078,
+          "gripPct": 80.5
+        },
+        {
+          "lap": 10,
+          "interval": "L9->L10",
+          "slot": "FR",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 4.0003,
+          "slipWorkJ": 2036904.8,
+          "tempBeforeC": 87.02,
+          "tempC": 87.42,
+          "wearBeforeMm": 0.5078,
+          "wearAfterMm": 0.5577,
+          "dWearMm": 0.04995,
+          "shoulderAmm": 0.5577,
+          "shoulderBmm": 0.5577,
+          "gripPct": 80.3
+        }
+      ],
+      "totals": {
+        "sessionKm": 40.001,
+        "sessionSlipWorkJ": 19735270,
+        "sessionWearDeltaMm": 0.43774
+      }
+    },
+    "T-H2": {
+      "tireId": "T-H2",
+      "rfid": "RFID-HARD-H2",
+      "label": "硬胎 H2（旧）",
+      "compound": "hard",
+      "asymBias": 1,
+      "heavyShoulder": "A",
+      "accountingKey": "tireId",
+      "initial": {
+        "slot": "RR",
+        "ageKm": 905,
+        "wearMm": 1.86,
+        "shoulders": {
+          "A": 1.86,
+          "B": 1.86
+        },
+        "tempC": 38
+      },
+      "final": {
+        "slot": "RR",
+        "ageKm": 945,
+        "wearMm": 2.2493,
+        "shoulders": {
+          "A": 2.249338535655677,
+          "B": 2.249338535655677
+        },
+        "tempC": 82.48
+      },
+      "entries": [
+        {
+          "lap": 1,
+          "interval": "L0->L1",
+          "slot": "RR",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 4.0003,
+          "slipWorkJ": 1817833.9,
+          "tempBeforeC": 38,
+          "tempC": 55.06,
+          "wearBeforeMm": 1.86,
+          "wearAfterMm": 1.8931,
+          "dWearMm": 0.03314,
+          "shoulderAmm": 1.8931,
+          "shoulderBmm": 1.8931,
+          "gripPct": 74.6
+        },
+        {
+          "lap": 2,
+          "interval": "L1->L2",
+          "slot": "RR",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 4.0003,
+          "slipWorkJ": 1816412,
+          "tempBeforeC": 55.06,
+          "tempC": 65.63,
+          "wearBeforeMm": 1.8931,
+          "wearAfterMm": 1.9263,
+          "dWearMm": 0.0332,
+          "shoulderAmm": 1.9263,
+          "shoulderBmm": 1.9263,
+          "gripPct": 74.4
+        },
+        {
+          "lap": 3,
+          "interval": "L2->L3",
+          "slot": "RR",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 4.0003,
+          "slipWorkJ": 1817128,
+          "tempBeforeC": 65.63,
+          "tempC": 72.18,
+          "wearBeforeMm": 1.9263,
+          "wearAfterMm": 1.963,
+          "dWearMm": 0.03662,
+          "shoulderAmm": 1.963,
+          "shoulderBmm": 1.963,
+          "gripPct": 74.3
+        },
+        {
+          "lap": 4,
+          "interval": "L3->L4",
+          "slot": "RR",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 4.0003,
+          "slipWorkJ": 1815182,
+          "tempBeforeC": 72.18,
+          "tempC": 76.23,
+          "wearBeforeMm": 1.963,
+          "wearAfterMm": 2.0016,
+          "dWearMm": 0.03869,
+          "shoulderAmm": 2.0016,
+          "shoulderBmm": 2.0016,
+          "gripPct": 74.1
+        },
+        {
+          "lap": 5,
+          "interval": "L4->L5",
+          "slot": "RR",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 4.0003,
+          "slipWorkJ": 1817085.1,
+          "tempBeforeC": 76.23,
+          "tempC": 78.76,
+          "wearBeforeMm": 2.0016,
+          "wearAfterMm": 2.0417,
+          "dWearMm": 0.04005,
+          "shoulderAmm": 2.0417,
+          "shoulderBmm": 2.0417,
+          "gripPct": 73.9
+        },
+        {
+          "lap": 6,
+          "interval": "L5->L6",
+          "slot": "RR",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 4.0003,
+          "slipWorkJ": 1816100.2,
+          "tempBeforeC": 78.76,
+          "tempC": 80.31,
+          "wearBeforeMm": 2.0417,
+          "wearAfterMm": 2.0825,
+          "dWearMm": 0.04083,
+          "shoulderAmm": 2.0825,
+          "shoulderBmm": 2.0825,
+          "gripPct": 73.8
+        },
+        {
+          "lap": 7,
+          "interval": "L6->L7",
+          "slot": "RR",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 4.0003,
+          "slipWorkJ": 1816352.2,
+          "tempBeforeC": 80.31,
+          "tempC": 81.28,
+          "wearBeforeMm": 2.0825,
+          "wearAfterMm": 2.1239,
+          "dWearMm": 0.04134,
+          "shoulderAmm": 2.1239,
+          "shoulderBmm": 2.1239,
+          "gripPct": 73.6
+        },
+        {
+          "lap": 8,
+          "interval": "L7->L8",
+          "slot": "RR",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 4.0003,
+          "slipWorkJ": 1816470.5,
+          "tempBeforeC": 81.28,
+          "tempC": 81.88,
+          "wearBeforeMm": 2.1239,
+          "wearAfterMm": 2.1655,
+          "dWearMm": 0.04166,
+          "shoulderAmm": 2.1655,
+          "shoulderBmm": 2.1655,
+          "gripPct": 73.4
+        },
+        {
+          "lap": 9,
+          "interval": "L8->L9",
+          "slot": "RR",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 4.0003,
+          "slipWorkJ": 1815981.3,
+          "tempBeforeC": 81.88,
+          "tempC": 82.25,
+          "wearBeforeMm": 2.1655,
+          "wearAfterMm": 2.2074,
+          "dWearMm": 0.04184,
+          "shoulderAmm": 2.2074,
+          "shoulderBmm": 2.2074,
+          "gripPct": 73.2
+        },
+        {
+          "lap": 10,
+          "interval": "L9->L10",
+          "slot": "RR",
+          "lineId": "balanced",
+          "cooling": false,
+          "distKm": 4.0003,
+          "slipWorkJ": 1816513.9,
+          "tempBeforeC": 82.25,
+          "tempC": 82.48,
+          "wearBeforeMm": 2.2074,
+          "wearAfterMm": 2.2493,
+          "dWearMm": 0.04197,
+          "shoulderAmm": 2.2493,
+          "shoulderBmm": 2.2493,
+          "gripPct": 73
+        }
+      ],
+      "totals": {
+        "sessionKm": 40.003,
+        "sessionSlipWorkJ": 18165059.2,
+        "sessionWearDeltaMm": 0.38934
+      }
+    }
+  },
+  "replay": {
+    "ok": true,
+    "replayedSteps": [
+      {
+        "maintenanceId": "MIX-MNT-20261203-01",
+        "kind": "swap-two-wheels",
+        "atLap": 4,
+        "effectiveAfterLap": 4,
+        "slots": [
+          "FR",
+          "RL"
+        ],
+        "beforeMount": {
+          "FL": "T-S1",
+          "FR": "T-S2",
+          "RL": "T-H1",
+          "RR": "T-H2"
+        },
+        "afterMount": {
+          "FL": "T-S1",
+          "FR": "T-H1",
+          "RL": "T-S2",
+          "RR": "T-H2"
+        },
+        "handoff": {
+          "FR": {
+            "incomingTireId": "T-H1",
+            "rfid": "RFID-HARD-H1",
+            "compound": "hard",
+            "fromSlot": "RL",
+            "baselineWearMm": 0.12,
+            "handoverNote": "左后新硬胎 H1（基线 0.12mm）交接挂载到右前；RFID 已扫描核对。"
+          },
+          "RL": {
+            "incomingTireId": "T-S2",
+            "rfid": "RFID-SOFT-S2",
+            "compound": "soft",
+            "fromSlot": "FR",
+            "baselineWearMm": 1.18,
+            "handoverNote": "右前用过软胎 S2（基线 1.18mm，第 4 圈末约 1.80mm）交接挂载到左后；其历史磨损必须随胎走。"
+          }
+        },
+        "rfidVerified": true
+      }
+    ],
+    "mismatches": [],
+    "entriesChecked": 40,
+    "swapChecks": [
+      {
+        "maintenanceId": "MIX-MNT-20261203-01",
+        "slots": [
+          "FR",
+          "RL"
+        ],
+        "tireAtA": "T-S2",
+        "tireAtB": "T-H1",
+        "tireAtASlotsBefore": [
+          "FR"
+        ],
+        "tireAtASlotsAfter": [
+          "RL"
+        ],
+        "tireAtBSlotsBefore": [
+          "RL"
+        ],
+        "tireAtBSlotsAfter": [
+          "FR"
+        ],
+        "identityContinuous": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "thermalOnOffSameInput": {
+    "comparison": "热模型开 vs 关（同一条驾驶输入）",
+    "perSegDiffMm": [
+      0.010772,
+      0.024717,
+      0.05207,
+      0.049759,
+      0.042672,
+      0.045733,
+      0.03724,
+      0.017872,
+      0.079603,
+      0.093494,
+      0.084231,
+      0.056746,
+      0.013034,
+      0.042828,
+      0.043663,
+      0.039533,
+      0.024758,
+      0.055449,
+      0.102163,
+      0.127521
+    ],
+    "maxSegment": {
+      "seg": 19,
+      "positionStartM": 3800,
+      "positionEndM": 4000,
+      "positionLabel": "3800-4000 m",
+      "deltaMm": 0.127521
+    }
+  },
+  "cacheMisalignmentFootprint": {
+    "comparison": "slot-key cache misalignment vs tireId identity fix",
+    "method": "将交换轮位的恒定基线污染量按维修后逐分段磨耗贡献占比分摊",
+    "allocation": {
+      "FR": {
+        "contaminationMm": 1.5363,
+        "postSwapWearTotalMm": 0.29152
+      },
+      "RL": {
+        "contaminationMm": 1.5362,
+        "postSwapWearTotalMm": 0.98866
+      }
+    },
+    "perSegDiffMm": [
+      0.034554,
+      0.071878,
+      0.200985,
+      0.221352,
+      0.17757,
+      0.188755,
+      0.139193,
+      0.052568,
+      0.173886,
+      0.201917,
+      0.193438,
+      0.145859,
+      0.038873,
+      0.165511,
+      0.175448,
+      0.150381,
+      0.084129,
+      0.129762,
+      0.238129,
+      0.288311
+    ],
+    "maxSegment": {
+      "seg": 19,
+      "positionStartM": 3800,
+      "positionEndM": 4000,
+      "positionLabel": "3800-4000 m",
+      "deltaMm": 0.288311
+    }
+  }
+}

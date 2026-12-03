@@ -1,0 +1,724 @@
+{
+  "generatedBy": "tools/investigate.js",
+  "firstAnomaly": {
+    "kind": "cache_slot_key_stale",
+    "lap": 5,
+    "slot": "FR",
+    "slotName": "右前",
+    "key": "slot:FR",
+    "cachedTireId": "T-S2",
+    "currentTireId": "T-H1",
+    "staleWearMm": 1.8025,
+    "crossIdentityGapMm": 1.5363,
+    "baselineGapMm": 1.5363,
+    "reportedWearMm": 1.8486,
+    "referenceWearMm": 0.3123,
+    "errorMm": 1.5363,
+    "location": "L5 · 右前 FR · 求值缓存键 slot:FR 命中旧身份 T-S2 的条目"
+  },
+  "faultySlotKey": {
+    "keyBy": "slot",
+    "anomalies": [
+      {
+        "kind": "cache_slot_key_stale",
+        "lap": 5,
+        "slot": "FR",
+        "slotName": "右前",
+        "key": "slot:FR",
+        "cachedTireId": "T-S2",
+        "currentTireId": "T-H1",
+        "staleWearMm": 1.8025,
+        "crossIdentityGapMm": 1.5363,
+        "baselineGapMm": 1.5363,
+        "reportedWearMm": 1.8486,
+        "referenceWearMm": 0.3123,
+        "errorMm": 1.5363,
+        "location": "L5 · 右前 FR · 求值缓存键 slot:FR 命中旧身份 T-S2 的条目"
+      },
+      {
+        "kind": "cache_slot_key_stale",
+        "lap": 5,
+        "slot": "RL",
+        "slotName": "左后",
+        "key": "slot:RL",
+        "cachedTireId": "T-H1",
+        "currentTireId": "T-S2",
+        "staleWearMm": 0.2662,
+        "crossIdentityGapMm": -1.5363,
+        "baselineGapMm": -1.5363,
+        "reportedWearMm": 0.4293,
+        "referenceWearMm": 1.9655,
+        "errorMm": -1.5362,
+        "location": "L5 · 左后 RL · 求值缓存键 slot:RL 命中旧身份 T-H1 的条目"
+      }
+    ],
+    "maxAbsErrMm": 1.53631,
+    "cacheStats": {
+      "hits": 36,
+      "misses": 4,
+      "staleReads": 2,
+      "invalidations": 0
+    },
+    "finalErrors": {
+      "FL": {
+        "tireId": "T-S1",
+        "reportedWearMm": 1.91695,
+        "referenceWearMm": 1.9169,
+        "errorMm": 0
+      },
+      "FR": {
+        "tireId": "T-H1",
+        "reportedWearMm": 2.09401,
+        "referenceWearMm": 0.5577,
+        "errorMm": 1.5363
+      },
+      "RL": {
+        "tireId": "T-S2",
+        "reportedWearMm": 1.25486,
+        "referenceWearMm": 2.7911,
+        "errorMm": -1.5362
+      },
+      "RR": {
+        "tireId": "T-H2",
+        "reportedWearMm": 2.24934,
+        "referenceWearMm": 2.2493,
+        "errorMm": 0
+      }
+    },
+    "series": {
+      "FL": [
+        {
+          "lap": 1,
+          "reported": 0.41635,
+          "reference": 0.4163,
+          "tireId": "T-S1",
+          "stale": false
+        },
+        {
+          "lap": 2,
+          "reported": 0.54983,
+          "reference": 0.5498,
+          "tireId": "T-S1",
+          "stale": false
+        },
+        {
+          "lap": 3,
+          "reported": 0.70117,
+          "reference": 0.7012,
+          "tireId": "T-S1",
+          "stale": false
+        },
+        {
+          "lap": 4,
+          "reported": 0.86343,
+          "reference": 0.8634,
+          "tireId": "T-S1",
+          "stale": false
+        },
+        {
+          "lap": 5,
+          "reported": 1.03265,
+          "reference": 1.0326,
+          "tireId": "T-S1",
+          "stale": false
+        },
+        {
+          "lap": 6,
+          "reported": 1.20592,
+          "reference": 1.2059,
+          "tireId": "T-S1",
+          "stale": false
+        },
+        {
+          "lap": 7,
+          "reported": 1.38186,
+          "reference": 1.3818,
+          "tireId": "T-S1",
+          "stale": false
+        },
+        {
+          "lap": 8,
+          "reported": 1.55952,
+          "reference": 1.5595,
+          "tireId": "T-S1",
+          "stale": false
+        },
+        {
+          "lap": 9,
+          "reported": 1.73799,
+          "reference": 1.738,
+          "tireId": "T-S1",
+          "stale": false
+        },
+        {
+          "lap": 10,
+          "reported": 1.91695,
+          "reference": 1.9169,
+          "tireId": "T-S1",
+          "stale": false
+        }
+      ],
+      "FR": [
+        {
+          "lap": 1,
+          "reported": 1.30315,
+          "reference": 1.3031,
+          "tireId": "T-S2",
+          "stale": false
+        },
+        {
+          "lap": 2,
+          "reported": 1.45395,
+          "reference": 1.454,
+          "tireId": "T-S2",
+          "stale": false
+        },
+        {
+          "lap": 3,
+          "reported": 1.62263,
+          "reference": 1.6226,
+          "tireId": "T-S2",
+          "stale": false
+        },
+        {
+          "lap": 4,
+          "reported": 1.80247,
+          "reference": 1.8025,
+          "tireId": "T-S2",
+          "stale": false
+        },
+        {
+          "lap": 5,
+          "reported": 1.84857,
+          "reference": 0.3123,
+          "tireId": "T-H1",
+          "stale": true
+        },
+        {
+          "lap": 6,
+          "reported": 1.89629,
+          "reference": 0.36,
+          "tireId": "T-H1",
+          "stale": false
+        },
+        {
+          "lap": 7,
+          "reported": 1.94503,
+          "reference": 0.4088,
+          "tireId": "T-H1",
+          "stale": false
+        },
+        {
+          "lap": 8,
+          "reported": 1.99434,
+          "reference": 0.4581,
+          "tireId": "T-H1",
+          "stale": false
+        },
+        {
+          "lap": 9,
+          "reported": 2.04406,
+          "reference": 0.5078,
+          "tireId": "T-H1",
+          "stale": false
+        },
+        {
+          "lap": 10,
+          "reported": 2.09401,
+          "reference": 0.5577,
+          "tireId": "T-H1",
+          "stale": false
+        }
+      ],
+      "RL": [
+        {
+          "lap": 1,
+          "reported": 0.15425,
+          "reference": 0.1542,
+          "tireId": "T-H1",
+          "stale": false
+        },
+        {
+          "lap": 2,
+          "reported": 0.18849,
+          "reference": 0.1885,
+          "tireId": "T-H1",
+          "stale": false
+        },
+        {
+          "lap": 3,
+          "reported": 0.22603,
+          "reference": 0.226,
+          "tireId": "T-H1",
+          "stale": false
+        },
+        {
+          "lap": 4,
+          "reported": 0.2662,
+          "reference": 0.2662,
+          "tireId": "T-H1",
+          "stale": false
+        },
+        {
+          "lap": 5,
+          "reported": 0.42926,
+          "reference": 1.9655,
+          "tireId": "T-S2",
+          "stale": true
+        },
+        {
+          "lap": 6,
+          "reported": 0.59351,
+          "reference": 2.1298,
+          "tireId": "T-S2",
+          "stale": false
+        },
+        {
+          "lap": 7,
+          "reported": 0.7584,
+          "reference": 2.2947,
+          "tireId": "T-S2",
+          "stale": false
+        },
+        {
+          "lap": 8,
+          "reported": 0.92362,
+          "reference": 2.4599,
+          "tireId": "T-S2",
+          "stale": false
+        },
+        {
+          "lap": 9,
+          "reported": 1.08906,
+          "reference": 2.6253,
+          "tireId": "T-S2",
+          "stale": false
+        },
+        {
+          "lap": 10,
+          "reported": 1.25486,
+          "reference": 2.7911,
+          "tireId": "T-S2",
+          "stale": false
+        }
+      ],
+      "RR": [
+        {
+          "lap": 1,
+          "reported": 1.89314,
+          "reference": 1.8931,
+          "tireId": "T-H2",
+          "stale": false
+        },
+        {
+          "lap": 2,
+          "reported": 1.92634,
+          "reference": 1.9263,
+          "tireId": "T-H2",
+          "stale": false
+        },
+        {
+          "lap": 3,
+          "reported": 1.96296,
+          "reference": 1.963,
+          "tireId": "T-H2",
+          "stale": false
+        },
+        {
+          "lap": 4,
+          "reported": 2.00165,
+          "reference": 2.0016,
+          "tireId": "T-H2",
+          "stale": false
+        },
+        {
+          "lap": 5,
+          "reported": 2.0417,
+          "reference": 2.0417,
+          "tireId": "T-H2",
+          "stale": false
+        },
+        {
+          "lap": 6,
+          "reported": 2.08253,
+          "reference": 2.0825,
+          "tireId": "T-H2",
+          "stale": false
+        },
+        {
+          "lap": 7,
+          "reported": 2.12387,
+          "reference": 2.1239,
+          "tireId": "T-H2",
+          "stale": false
+        },
+        {
+          "lap": 8,
+          "reported": 2.16553,
+          "reference": 2.1655,
+          "tireId": "T-H2",
+          "stale": false
+        },
+        {
+          "lap": 9,
+          "reported": 2.20737,
+          "reference": 2.2074,
+          "tireId": "T-H2",
+          "stale": false
+        },
+        {
+          "lap": 10,
+          "reported": 2.24934,
+          "reference": 2.2493,
+          "tireId": "T-H2",
+          "stale": false
+        }
+      ]
+    }
+  },
+  "fixedIdentityKey": {
+    "keyBy": "tireId",
+    "maxAbsErrMm": 0.00006,
+    "cacheStats": {
+      "hits": 36,
+      "misses": 4,
+      "staleReads": 0,
+      "invalidations": 0
+    },
+    "finalErrors": {
+      "FL": {
+        "tireId": "T-S1",
+        "reportedWearMm": 1.91695,
+        "referenceWearMm": 1.9169,
+        "errorMm": 0
+      },
+      "FR": {
+        "tireId": "T-H1",
+        "reportedWearMm": 0.55774,
+        "referenceWearMm": 0.5577,
+        "errorMm": 0
+      },
+      "RL": {
+        "tireId": "T-S2",
+        "reportedWearMm": 2.79113,
+        "referenceWearMm": 2.7911,
+        "errorMm": 0
+      },
+      "RR": {
+        "tireId": "T-H2",
+        "reportedWearMm": 2.24934,
+        "referenceWearMm": 2.2493,
+        "errorMm": 0
+      }
+    },
+    "series": {
+      "FL": [
+        {
+          "lap": 1,
+          "reported": 0.41635,
+          "reference": 0.4163,
+          "tireId": "T-S1",
+          "stale": false
+        },
+        {
+          "lap": 2,
+          "reported": 0.54983,
+          "reference": 0.5498,
+          "tireId": "T-S1",
+          "stale": false
+        },
+        {
+          "lap": 3,
+          "reported": 0.70117,
+          "reference": 0.7012,
+          "tireId": "T-S1",
+          "stale": false
+        },
+        {
+          "lap": 4,
+          "reported": 0.86343,
+          "reference": 0.8634,
+          "tireId": "T-S1",
+          "stale": false
+        },
+        {
+          "lap": 5,
+          "reported": 1.03265,
+          "reference": 1.0326,
+          "tireId": "T-S1",
+          "stale": false
+        },
+        {
+          "lap": 6,
+          "reported": 1.20592,
+          "reference": 1.2059,
+          "tireId": "T-S1",
+          "stale": false
+        },
+        {
+          "lap": 7,
+          "reported": 1.38186,
+          "reference": 1.3818,
+          "tireId": "T-S1",
+          "stale": false
+        },
+        {
+          "lap": 8,
+          "reported": 1.55952,
+          "reference": 1.5595,
+          "tireId": "T-S1",
+          "stale": false
+        },
+        {
+          "lap": 9,
+          "reported": 1.73799,
+          "reference": 1.738,
+          "tireId": "T-S1",
+          "stale": false
+        },
+        {
+          "lap": 10,
+          "reported": 1.91695,
+          "reference": 1.9169,
+          "tireId": "T-S1",
+          "stale": false
+        }
+      ],
+      "FR": [
+        {
+          "lap": 1,
+          "reported": 1.30315,
+          "reference": 1.3031,
+          "tireId": "T-S2",
+          "stale": false
+        },
+        {
+          "lap": 2,
+          "reported": 1.45395,
+          "reference": 1.454,
+          "tireId": "T-S2",
+          "stale": false
+        },
+        {
+          "lap": 3,
+          "reported": 1.62263,
+          "reference": 1.6226,
+          "tireId": "T-S2",
+          "stale": false
+        },
+        {
+          "lap": 4,
+          "reported": 1.80247,
+          "reference": 1.8025,
+          "tireId": "T-S2",
+          "stale": false
+        },
+        {
+          "lap": 5,
+          "reported": 0.3123,
+          "reference": 0.3123,
+          "tireId": "T-H1",
+          "stale": false
+        },
+        {
+          "lap": 6,
+          "reported": 0.36002,
+          "reference": 0.36,
+          "tireId": "T-H1",
+          "stale": false
+        },
+        {
+          "lap": 7,
+          "reported": 0.40876,
+          "reference": 0.4088,
+          "tireId": "T-H1",
+          "stale": false
+        },
+        {
+          "lap": 8,
+          "reported": 0.45807,
+          "reference": 0.4581,
+          "tireId": "T-H1",
+          "stale": false
+        },
+        {
+          "lap": 9,
+          "reported": 0.50779,
+          "reference": 0.5078,
+          "tireId": "T-H1",
+          "stale": false
+        },
+        {
+          "lap": 10,
+          "reported": 0.55774,
+          "reference": 0.5577,
+          "tireId": "T-H1",
+          "stale": false
+        }
+      ],
+      "RL": [
+        {
+          "lap": 1,
+          "reported": 0.15425,
+          "reference": 0.1542,
+          "tireId": "T-H1",
+          "stale": false
+        },
+        {
+          "lap": 2,
+          "reported": 0.18849,
+          "reference": 0.1885,
+          "tireId": "T-H1",
+          "stale": false
+        },
+        {
+          "lap": 3,
+          "reported": 0.22603,
+          "reference": 0.226,
+          "tireId": "T-H1",
+          "stale": false
+        },
+        {
+          "lap": 4,
+          "reported": 0.2662,
+          "reference": 0.2662,
+          "tireId": "T-H1",
+          "stale": false
+        },
+        {
+          "lap": 5,
+          "reported": 1.96553,
+          "reference": 1.9655,
+          "tireId": "T-S2",
+          "stale": false
+        },
+        {
+          "lap": 6,
+          "reported": 2.12978,
+          "reference": 2.1298,
+          "tireId": "T-S2",
+          "stale": false
+        },
+        {
+          "lap": 7,
+          "reported": 2.29467,
+          "reference": 2.2947,
+          "tireId": "T-S2",
+          "stale": false
+        },
+        {
+          "lap": 8,
+          "reported": 2.45989,
+          "reference": 2.4599,
+          "tireId": "T-S2",
+          "stale": false
+        },
+        {
+          "lap": 9,
+          "reported": 2.62533,
+          "reference": 2.6253,
+          "tireId": "T-S2",
+          "stale": false
+        },
+        {
+          "lap": 10,
+          "reported": 2.79113,
+          "reference": 2.7911,
+          "tireId": "T-S2",
+          "stale": false
+        }
+      ],
+      "RR": [
+        {
+          "lap": 1,
+          "reported": 1.89314,
+          "reference": 1.8931,
+          "tireId": "T-H2",
+          "stale": false
+        },
+        {
+          "lap": 2,
+          "reported": 1.92634,
+          "reference": 1.9263,
+          "tireId": "T-H2",
+          "stale": false
+        },
+        {
+          "lap": 3,
+          "reported": 1.96296,
+          "reference": 1.963,
+          "tireId": "T-H2",
+          "stale": false
+        },
+        {
+          "lap": 4,
+          "reported": 2.00165,
+          "reference": 2.0016,
+          "tireId": "T-H2",
+          "stale": false
+        },
+        {
+          "lap": 5,
+          "reported": 2.0417,
+          "reference": 2.0417,
+          "tireId": "T-H2",
+          "stale": false
+        },
+        {
+          "lap": 6,
+          "reported": 2.08253,
+          "reference": 2.0825,
+          "tireId": "T-H2",
+          "stale": false
+        },
+        {
+          "lap": 7,
+          "reported": 2.12387,
+          "reference": 2.1239,
+          "tireId": "T-H2",
+          "stale": false
+        },
+        {
+          "lap": 8,
+          "reported": 2.16553,
+          "reference": 2.1655,
+          "tireId": "T-H2",
+          "stale": false
+        },
+        {
+          "lap": 9,
+          "reported": 2.20737,
+          "reference": 2.2074,
+          "tireId": "T-H2",
+          "stale": false
+        },
+        {
+          "lap": 10,
+          "reported": 2.24934,
+          "reference": 2.2493,
+          "tireId": "T-H2",
+          "stale": false
+        }
+      ]
+    }
+  },
+  "fixedSlotInvalidate": {
+    "keyBy": "slot",
+    "invalidateOnSwap": true,
+    "firstAnomaly": null,
+    "maxAbsErrMm": 0.00006,
+    "cacheStats": {
+      "hits": 34,
+      "misses": 6,
+      "staleReads": 0,
+      "invalidations": 2
+    }
+  },
+  "thermalSeparation": {
+    "sameFirstLocation": true,
+    "gapOn": 1.5363,
+    "gapOff": 1.5685,
+    "gapDriftMm": 0.0322,
+    "conclusion": "关闭热模型（温度史冻结、磨损温度因子取中性 1.0）后，slot 键缓存错位的首个异常位置仍是 L5/FR、仍是 T-S2 旧条目命中 T-H1 槽位，跨身份污染量 1.5363 mm（热模型开）→ 1.5685 mm（热关断），漂移仅 0.0322 mm（温度对软硬胎逐圈磨损量级的调制）。这证明“旧磨损重现”的根因是求值缓存按轮位键且换位未失效/未随身份迁移，而非短时温度影响。"
+  }
+}

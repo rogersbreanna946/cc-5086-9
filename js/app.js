@@ -7,6 +7,7 @@
   const TL = window.TireLab;
   const Review = window.ReviewEngine;
   const Charts = window.Charts;
+  const Forensics = window.Forensics || null;
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
@@ -598,6 +599,330 @@
     return `<span class="diff ${ok ? 'ok' : 'bad'}">${text}</span>`;
   }
 
+  // ------------------------------------------------------------- 维修追查页
+  let forensicReport = null;
+  let mainDiagOn = false;
+
+  function fgMaintenance() {
+    if (window.TIRE_LAB_MAINTENANCE_RECORDS) return window.TIRE_LAB_MAINTENANCE_RECORDS;
+    return Forensics ? Forensics.DEFAULT_MAINTENANCE : null;
+  }
+  function fgOptions() {
+    const diag = $('#fg-chk-diag');
+    const therm = $('#fg-chk-thermal');
+    return { withTrace: diag ? diag.checked !== false : true, thermalPrimary: therm ? therm.checked !== false : true };
+  }
+
+  function runForensics() {
+    if (!Forensics) {
+      $('#fg-status').textContent = 'js/diagnostics.js 未加载：请确认 index.html 中脚本引用顺序。';
+      return null;
+    }
+    $('#fg-status').textContent = '追查运行中：重放 10 圈脚本、三种缓存策略、热关断对照与回归…';
+    forensicReport = Forensics.runInvestigation(window.TireLab, Object.assign({ maintenance: fgMaintenance() }, fgOptions()));
+    renderForensics();
+    const okCount = forensicReport.checks.filter(c => c.ok).length;
+    $('#fg-status').textContent = '已完成：' + okCount + '/' + forensicReport.checks.length +
+      ' 项核对通过（确定性结果；复跑工具 node tools/investigate.js，工件 reports/）。';
+    return forensicReport;
+  }
+
+  function exportLedger() {
+    if (!forensicReport) runForensics();
+    if (!forensicReport) return;
+    const text = JSON.stringify(forensicReport.ledger, null, 2);
+    try {
+      const blob = new Blob([text], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'wear_ledger_mixed_' + forensicReport.inputScript.seed + '.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      $('#fg-status').textContent = '当前环境不支持浏览器下载；账本已由复跑工具写出到 reports/wear_ledger_mixed.json。';
+    }
+  }
+
+  function fgMountTable(mount) {
+    return '<table class="fg-mount-table"><tbody>' + TL.SLOTS.map(sl =>
+      `<tr><td>${TL.SLOT_NAMES[sl]} ${sl}</td><td><span class="t-id">${esc(mount[sl])}</span></td></tr>`).join('') +
+      '</tbody></table>';
+  }
+
+  function fgTrackBars(diff, maxIdx, title, colorClass) {
+    const max = Math.max.apply(null, diff.concat([0]));
+    const rows = diff.map((v, i) => {
+      const pct = max > 0 ? Math.max(2, v / max * 100) : 0;
+      const isMax = i === maxIdx;
+      return `<div class="fg-track-row ${isMax ? 'is-max' : ''}">
+        <span class="fg-track-label">seg ${i} · ${i * 200}-${(i + 1) * 200}m</span>
+        <span class="fg-track-bar"><i style="width:${pct.toFixed(1)}%"></i></span>
+        <span class="fg-track-val">${v.toFixed(4)}</span>
+      </div>`;
+    }).join('');
+    return `<div class="fg-track-group ${colorClass || ''}"><h4>${esc(title)}${maxIdx >= 0 ? '（最大：seg ' + maxIdx + '）' : ''}</h4>${rows}</div>`;
+  }
+
+  function renderForensics() {
+    const R = forensicReport;
+    if (!R) {
+      const v0 = $('#fg-verdict');
+      v0.className = 'verdict-banner info';
+      v0.classList.remove('hidden');
+      v0.innerHTML = '<span class="v-icon">🔍</span><div><b>维修追查工作台</b>' +
+        '<span class="v-sub">点击「一键完整追查」：串联维修交接记录、RFID 轮胎标识与求值缓存，复现混合组 FR⇄RL 交换两轮后「旧磨损重新出现」，并给出账本、热分离、探针等价、轮位数据交换与赛道定位证据。</span></div>';
+      ['fg-checks', 'fg-handoff', 'fg-first-anomaly', 'fg-cache-table', 'fg-thermal', 'fg-probe-off',
+        'fg-trace', 'fg-axle-audit', 'fg-track-max', 'fg-track-bars', 'fg-regression', 'fg-ledger']
+        .forEach(id => { const el = $('#' + id); if (el) el.innerHTML = ''; });
+      Charts.lineChart($('#fg-cache-chart'), [], { legend: false });
+      return;
+    }
+    const m = R.maintenance;
+    const rec = m.record;
+
+    // 总横幅 + 核对清单
+    const verdict = $('#fg-verdict');
+    verdict.className = 'verdict-banner ' + (R.allPass ? 'ok' : 'warn');
+    verdict.classList.remove('hidden');
+    verdict.innerHTML = `<span class="v-icon">${R.allPass ? '🛠️' : '⚠️'}</span><div>
+      <b>${R.allPass ? '根因确认：求值缓存按轮位键、换位后未失效/未随身份迁移 → 旧磨损在新轮位重现' : '追查存在未通过核对项'}</b>
+      <span class="v-sub">证据链：维修记录 <code>${esc(rec.maintenanceId)}</code>（${esc(rec.title)}）· RFID 双签 · 缓存键三策略对照 · 按胎号磨耗史裁决</span>
+      <span class="v-sub">${esc(R.rootCause.phenomenon)}</span>
+      <span class="v-sub">修复：${esc(R.rootCause.fix)}</span></div>`;
+    $('#fg-checks').innerHTML = R.checks.map(c => `
+      <li class="fg-check ${c.ok ? 'ok' : 'bad'}">
+        <span class="check-icon ${c.ok ? 'ok' : 'bad'}">${c.ok ? '✓' : '✗'}</span>
+        <span><b>${esc(c.id)}</b> — ${esc(c.text)}</span>
+      </li>`).join('');
+
+    // ① 交接链 + 反查 + 范围 + RFID
+    $('#fg-handoff').innerHTML = `
+      <div class="fg-record">
+        <div class="fg-rec-title">${esc(rec.maintenanceId)} · ${esc(rec.title)}</div>
+        <div class="fg-mountflow">
+          <div class="fg-mount"><h4>交换前（第 ${rec.effectiveAfterLap} 圈末）</h4>${fgMountTable(rec.beforeMount)}</div>
+          <div class="fg-swap-arrow">FR ⇄ RL<small>第 ${rec.atLap} 圈完成后生效</small></div>
+          <div class="fg-mount"><h4>交换后</h4>${fgMountTable(rec.afterMount)}</div>
+        </div>
+        <div class="fg-rfid">${Object.keys(rec.handoff).map(sl => {
+          const h = rec.handoff[sl];
+          return `<div class="ev-row"><span class="k">交接到 ${TL.SLOT_NAMES[sl]} ${sl}</span>
+            <span class="v">${esc(h.incomingTireId)} · <code>${esc(h.rfid)}</code> · ${h.compound} · 交接基线 ${h.baselineWearMm} mm</span></div>`;
+        }).join('')}</div>
+        <div class="fg-scope ${m.scope.applicable ? 'ok' : 'warn'}">
+          <b>从维修交接反查错误轮位的适用范围：</b>${esc(m.scope.scopeNote)}
+          <div style="margin-top:6px">
+            <span class="badge ${m.scope.applicable ? 'badge-ok' : 'badge-bad'}">mode=${esc(m.scope.mode)} · 对齐动作 ${m.scope.covered.length} 条 · 缺记录动作 ${m.scope.missingRecords.length} 条</span>
+            ${m.rfid.ok ? ' <span class="badge-ok">RFID 标识一致性 ✓（' + Object.keys(m.rfid.rfidById).length + ' 只胎）</span>'
+              : ' <span class="badge-bad">RFID 冲突 ' + m.rfid.conflicts.length + ' 项</span>'}
+          </div>
+        </div>
+        <div class="fg-reverse">${esc(R.handoffReverse.diagnosis)}</div>
+      </div>`;
+
+    // ② 首个异常
+    const a = R.cacheIncident.faulty.firstAnomaly;
+    const kv = (k, v, cls) => `<tr><td class="k">${k}</td><td class="v ${cls || ''}">${v}</td></tr>`;
+    $('#fg-first-anomaly').innerHTML = `
+      <div class="fg-anomaly-mark">
+        <div class="fa-loc">📍 第一个异常位置：${esc(a.location)}</div>
+        <table class="fg-kv">
+          ${kv('圈次 / 轮位', 'L' + a.lap + ' · ' + TL.SLOT_NAMES[a.slot] + ' ' + a.slot)}
+          ${kv('缓存键', '<code>' + esc(a.key) + '</code>')}
+          ${kv('缓存条目旧身份', esc(a.cachedTireId) + '（累计 ' + a.staleWearMm + ' mm）')}
+          ${kv('当前轮位真实身份', esc(a.currentTireId) + '（' + esc(R.ledger.tires[a.currentTireId].rfid) + '）')}
+          ${kv('缓存报告磨损', a.reportedWearMm + ' mm')}
+          ${kv('按胎号重建权威值', a.referenceWearMm + ' mm')}
+          ${kv('误差（旧磨损污染）', '+' + a.errorMm + ' mm', 'err-bad')}
+          ${kv('跨身份基线差', a.crossIdentityGapMm + ' mm')}
+        </table>
+        <p class="muted" style="font-size:12px;margin:8px 0 0;line-height:1.7">
+          探针在同一位置链接了 L5/FR 的 20 条分段事件（驾驶输入 v/ax/ay/κ → Fz、滑移率、滑移功样本）与 L5 圈记录，
+          并在最终负荷历史中给出 T-H1 的真实负荷；处理顺序 SLOTS=FL,FR,RL,RR 使 <b>FR/L5</b> 成为时间序上的第一个异常。
+        </p>
+      </div>`;
+
+    // ③ 缓存对照图 + 表
+    const f = R.cacheIncident.faulty;
+    const fx = R.cacheIncident.fixedIdentity;
+    Charts.lineChart($('#fg-cache-chart'), [
+      { name: 'slot键缓存·FR报告（错误）', color: '#f87171', width: 2.8, points: f.series.FR.map(p => ({ x: p.lap, y: p.reported })) },
+      { name: '权威台账·FR(T-H1)', color: '#34d399', dashed: true, width: 2, points: f.series.FR.map(p => ({ x: p.lap, y: p.reference })) },
+      { name: 'slot键缓存·RL报告（错误）', color: '#fbbf24', width: 2.8, points: f.series.RL.map(p => ({ x: p.lap, y: p.reported })) },
+      { name: '权威台账·RL(T-S2)', color: '#38bdf8', dashed: true, width: 2, points: f.series.RL.map(p => ({ x: p.lap, y: p.reference })) },
+    ], {
+      xMin: 1, xMax: 10, xLabels: Array.from({ length: 10 }, (_, i) => 'L' + (i + 1)),
+      yLabel: '累计磨损 mm',
+      vLines: [{ x: 4, label: 'L4 后 FR⇄RL', color: '#fbbf24' }],
+    });
+    const statRow = (name, keyBy, st, maxErr, fe, first) => `
+      <tr>
+        <td><b>${name}</b><div class="sub">${esc(keyBy)}</div></td>
+        <td>${first ? '<span class="badge-bad">L' + first.lap + ' ' + first.slot + ' ' + first.cachedTireId + '→' + first.currentTireId + '</span>' : '<span class="badge-ok">无陈旧命中</span>'}</td>
+        <td class="num ${maxErr < 1e-3 ? 'err-ok' : 'err-bad'}">${maxErr} mm</td>
+        <td class="num">${st.hits}/${st.misses}/${st.staleReads}${st.invalidations ? ' / 失效' + st.invalidations : ''}</td>
+        <td class="num ${fe.FR && fe.FR.errorMm > 0.5 ? 'err-bad' : 'err-ok'}">${fe.FR ? fe.FR.errorMm : '—'}</td>
+        <td class="num ${fe.RL && fe.RL.errorMm < -0.5 ? 'err-bad' : 'err-ok'}">${fe.RL ? fe.RL.errorMm : '—'}</td>
+      </tr>`;
+    $('#fg-cache-table').innerHTML = `<div class="table-wrap">
+      <table class="review-table">
+        <thead><tr><th>求值缓存策略</th><th>首个异常</th><th>逐圈最大绝对误差</th><th>命中/未命中/陈旧读</th><th>L10 FR 误差</th><th>L10 RL 误差</th></tr></thead>
+        <tbody>
+          ${statRow('遗留实现：按轮位 slot 键，换位不失效', 'keyBy=slot', f.cacheStats, f.maxAbsErrMm, f.finalErrors, f.firstAnomaly)}
+          ${statRow('修复 A：按轮胎身份 tireId 键', 'keyBy=tireId', fx.cacheStats, fx.maxAbsErrMm, fx.finalErrors, fx.firstAnomaly)}
+          ${statRow('修复 B：slot 键 + 换位失效 + 权威史重建', 'keyBy=slot + invalidate', R.cacheIncident.fixedInvalidate.cacheStats, R.cacheIncident.fixedInvalidate.maxAbsErrMm, R.cacheIncident.fixedInvalidate.finalErrors || { FR: { errorMm: 0 }, RL: { errorMm: 0 } }, null)}
+        </tbody>
+      </table></div>`;
+
+    // ④ 热分离
+    const ts = R.thermalSeparation;
+    $('#fg-thermal').innerHTML = `
+      <div class="fg-kv-grid">
+        <div class="metric"><div class="m-label">热模型开 · 首异常跨身份污染</div>
+          <div class="m-value" style="color:#fca5a5">${ts.faultyOnThermal.crossIdentityGapMm} <span class="m-unit">mm</span></div>
+          <div class="sub">L5/FR · 最大误差 ${ts.faultyOnThermal.maxAbsErrMm}</div></div>
+        <div class="metric"><div class="m-label">热模型关 · 同位置污染</div>
+          <div class="m-value" style="color:#fca5a5">${ts.faultyThermalOff.crossIdentityGapMm} <span class="m-unit">mm</span></div>
+          <div class="sub">温度冻结 / 温度因子 1.0 · 最大误差 ${ts.faultyThermalOff.maxAbsErrMm}</div></div>
+        <div class="metric"><div class="m-label">温度调制漂移 / 位置一致</div>
+          <div class="m-value" style="color:#6ee7b7">${ts.gapDriftMm} <span class="m-unit">mm</span></div>
+          <div class="sub">首异常同 L5/FR 同身份：${ts.sameFirstLocation ? '是 ✓' : '否 ✗'}</div></div>
+      </div>
+      <p class="fg-conclusion">${esc(ts.conclusion)}</p>`;
+
+    // ⑤ 探针等价 + 链路样例
+    const pe = R.probeOffEquivalence;
+    $('#fg-probe-off').innerHTML = `<div class="fg-eq ${pe.equal ? 'ok' : 'bad'}">
+      禁用探针（不挂载 Tracer）后用同一脚本重跑：${pe.equal
+        ? '<b>lapRecords、telemetry、四只胎身份累计与肩磨全部逐位一致</b> —— 诊断记录是纯观察者，开关不改变轮胎负荷历史与修复结果。'
+        : '存在 ' + pe.diffs.length + ' 项数值差异：' + esc(JSON.stringify(pe.diffs.slice(0, 3)))}</div>`;
+    const trace = R.trace;
+    const sampleSeg = trace.events.find(e => e.kind === 'segment' && e.lap === 5 && e.slot === 'FR' && e.seg === 0);
+    const finalEvt = trace.events.find(e => e.kind === 'final-history');
+    $('#fg-trace').innerHTML = `
+      <div class="fg-trace-meta">诊断链路事件：<b>${trace.counts.segment}</b> 条分段（驾驶输入 + 关键中间量）· <b>${trace.counts.lap}</b> 条圈记录 · <b>${trace.counts.final}</b> 条最终负荷历史；
+      首个标记异常：${trace.firstAnomaly ? esc(trace.firstAnomaly.location) : '无'}。</div>
+      <details><summary>样例：L5 / FR / seg0 输入 → 关键中间量（探针事件）</summary>
+      <pre class="cmd-box">${esc(JSON.stringify(sampleSeg || {}, null, 2))}</pre></details>
+      <details><summary>最终轮胎负荷历史（与本次输入对应的四胎 Fz/滑移功/磨损/温度）</summary>
+      <pre class="cmd-box">${esc(JSON.stringify(finalEvt ? finalEvt.loadHistory : [], null, 2))}</pre></details>`;
+
+    // ⑥ 前后轮数据交换审计
+    const al = R.axleSwapAudit;
+    const ci = R.axleChainAudit.incident;
+    const cc = R.axleChainAudit.clean;
+    const firstLaw = al.first;
+    $('#fg-axle-audit').innerHTML = `
+      <div class="fg-flag-first">🧭 <b>磨损律口径首个不合理区间：</b>${esc(firstLaw.location)}
+        <br>目的轮位登记胎 <b>${firstLaw.registeredTireId}</b>（${firstLaw.registeredCompound}，磨损率 ×${firstLaw.wearRate}）保留自身负荷（滑移功 ${firstLaw.ownWorkKj} kJ、${firstLaw.ownTempC}°C、温度因子 ${firstLaw.tempFactor}），
+        预期增量 <b>${firstLaw.expectedDWearMm} mm</b>；交换进来的 ${TL.SLOT_NAMES[firstLaw.sourceSlot]} ${firstLaw.sourceSlot} 数据（${firstLaw.swappedFromTireId}）增量 <b>${firstLaw.swappedDWearMm} mm</b>；
+        比值 <b style="color:#f87171">${firstLaw.ratio}</b> 超出合理带 [0.55, 1.8] —— ${esc(firstLaw.reason)}。共 ${al.flagCount}/${al.totalIntervals} 个区间被标记（前后轴化合物/负荷系统性不同，数据接反后首区间即暴露）。
+      </div>
+      <div class="fg-chain-note"><b>台账链口径</b>（把轮位字段按 ${esc(JSON.stringify(al.swapMap))} 重排后串联累计读数）：
+        事故运行首个标志 = ${ci.first ? '<b style="color:#fca5a5">' + esc(ci.first.location) + '</b>（Δ=' + ci.first.deltaMm + ' mm，' + ci.first.prevTireId + '→' + ci.first.nextTireId + '，' + esc(ci.first.reason) + '）' : '无'}；
+        干净 8 圈同映射对照标志数 = <b>${cc.flags.length}</b>（整条身份流随映射移动，内部不断点）。</div>
+      <div class="table-wrap fg-scroll">
+        <table class="review-table">
+          <thead><tr><th>口径</th><th>轮位</th><th>区间</th><th>来源数据</th><th>登记胎/化合物</th><th>预期 dWear</th><th>交换 dWear</th><th>比值</th><th>判定</th></tr></thead>
+          <tbody>
+            ${al.flags.slice(0, 12).map(x => `<tr>
+              <td>磨损律</td><td>${TL.SLOT_NAMES[x.slot]} ${x.slot}</td><td>${x.interval}</td>
+              <td>${TL.SLOT_NAMES[x.sourceSlot]} ${x.sourceSlot} · ${x.swappedFromTireId}</td>
+              <td>${x.registeredTireId} · ${x.registeredCompound}</td>
+              <td class="num">${x.expectedDWearMm}</td><td class="num">${x.swappedDWearMm}</td>
+              <td class="num"><span class="diff bad">${x.ratio}</span></td>
+              <td><span class="badge-bad">不合理</span></td></tr>`).join('')}
+            ${ci.flags.map(x => `<tr>
+              <td>台账链</td><td>${TL.SLOT_NAMES[x.slot]} ${x.slot}</td><td>${x.interval}</td>
+              <td>—</td><td>${x.prevTireId} → ${x.nextTireId}</td>
+              <td class="num">—</td><td class="num">Δ ${x.deltaMm}</td><td class="num">—</td>
+              <td><span class="badge-bad">${x.reason}</span></td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+
+    // ⑦ 赛道定位
+    const th = R.trackChange.thermal;
+    const tc = R.trackChange.cache;
+    $('#fg-track-max').innerHTML = `同一条驾驶输入（seed ${R.inputScript.seed} · ${R.inputScript.lineId} 线 · ${R.inputScript.totalLaps} 圈）下：
+      热模型开 vs 关的逐分段磨耗结果变化最大在 <b>seg ${th.maxSegment.seg}（${th.maxSegment.positionLabel}）Δ=${th.maxSegment.deltaMm} mm</b>；
+      缓存错位（slot 键 vs tireId 键）沿赛道影响足迹最大在 <b>seg ${tc.maxSegment.seg}（${tc.maxSegment.positionLabel}）Δ=${tc.maxSegment.deltaMm} mm</b>。`;
+    $('#fg-track-bars').innerHTML =
+      fgTrackBars(th.perSegDiffMm, th.maxSegment.seg, '热模型开/关 · 逐分段 |Δ磨耗|（mm）') +
+      fgTrackBars(tc.perSegDiffMm, tc.maxSegment.seg, '缓存错位污染按维修后分段磨耗占比分摊（mm）');
+
+    // ⑧ 不对称回归
+    const ag = R.regression.asym;
+    $('#fg-regression').innerHTML = `
+      <div class="verdict-banner ${ag.identityMigration ? 'ok' : 'warn'}" style="margin-bottom:12px">
+        <span class="v-icon">🧪</span><div><b>${esc(ag.label)}（${esc(ag.labelZh || '')}）</b>
+        <span class="v-sub">${esc(ag.conclusion)}</span></div></div>
+      <div class="table-wrap">
+        <table class="review-table">
+          <thead><tr><th>轮胎身份 / RFID</th><th>互换路径</th><th>标记重肩</th><th>重肩 Δ mm</th><th>轻肩 Δ mm</th><th>身份绑定</th></tr></thead>
+          <tbody>${ag.asymTires.map(t => `<tr>
+            <td><span class="t-id">${t.tireId}</span><div class="sub mono">${esc(t.rfid)}</div></td>
+            <td>${TL.SLOT_NAMES[t.slotBefore]} ${t.slotBefore} → ${TL.SLOT_NAMES[t.slotAfter]} ${t.slotAfter}</td>
+            <td>肩 ${t.heavyShoulder}（偏置 ${t.asymBias}）</td>
+            <td class="num" style="color:#ff9d9d;font-weight:700">+${t.heavyDeltaMm}</td>
+            <td class="num" style="color:#9cc8ff">+${t.lightDeltaMm}</td>
+            <td>${t.identityBound ? '<span class="badge-ok">磨损随身份迁移 ✓</span>' : '<span class="badge-bad">未绑定</span>'}</td>
+          </tr>`).join('')}</tbody>
+        </table>
+      </div>`;
+
+    // ⑨ 随胎账本
+    $('#fg-ledger').innerHTML = Object.keys(R.ledger.tires).map(id => {
+      const t = R.ledger.tires[id];
+      const trail = R.ledger.tireMountTrail.find(x => x.tireId === id);
+      const trailStr = trail.trail.map(p => `L${p.lap}:${p.slot}`).join(' → ');
+      const rows = t.entries.map(e => `<tr>
+        <td>L${e.lap}</td><td>${TL.SLOT_NAMES[e.slot]} ${e.slot}</td><td class="num">${e.distKm.toFixed(2)}</td>
+        <td class="num">${(e.slipWorkJ / 1000).toFixed(1)}</td><td class="num">${e.tempC.toFixed(1)}</td>
+        <td class="num">${e.wearBeforeMm.toFixed(4)} → ${e.wearAfterMm.toFixed(4)}</td>
+        <td class="num">+${e.dWearMm.toFixed(5)}</td>
+        <td class="num">${e.shoulderAmm.toFixed(3)} / ${e.shoulderBmm.toFixed(3)}</td></tr>`).join('');
+      return `<div class="fg-ledger-tire">
+        <div class="fg-ledger-head">
+          <span class="t-id">${t.tireId}</span>
+          <span class="mono" style="font-size:11px;color:var(--muted)">${esc(t.rfid)}</span>
+          ${compoundPill(t.compound)}
+          <span class="muted">初始 ${TL.SLOT_NAMES[t.initial.slot]} ${t.initial.slot} · 磨损 ${t.initial.wearMm} mm</span>
+          <span>→ 最终 ${TL.SLOT_NAMES[t.final.slot]} ${t.final.slot} · <b style="color:#e6edf3">${t.final.wearMm} mm</b></span>
+          <span class="muted">本会话 +${t.totals.sessionWearDeltaMm} mm / ${t.totals.sessionSlipWorkJ} kJ</span>
+        </div>
+        <div class="fg-slot-trail">挂载轨迹（轮位随时间变化，账本主键始终是 tireId）：<b>${esc(trailStr)}</b></div>
+        <details><summary>逐圈账本条目（${t.entries.length} 条）</summary>
+          <div class="table-wrap"><table class="review-table">
+            <thead><tr><th>圈</th><th>当时轮位</th><th>里程 km</th><th>滑移功 kJ</th><th>温度 °C</th><th>磨损前→后 mm</th><th>增量 mm</th><th>肩 A/B mm</th></tr></thead>
+            <tbody>${rows}</tbody></table></div>
+        </details>
+      </div>`;
+    }).join('');
+  }
+
+  // 主台诊断开关：把 Tracer 挂到当前主会话（纯观察，core 仅在 tracer 存在时发事件）
+  function syncMainDiag() {
+    const chk = $('#chk-main-diag');
+    mainDiagOn = !!(chk && chk.checked);
+    const s = mainSession();
+    const chip = $('#main-diag-state');
+    if (mainDiagOn && Forensics) {
+      if (!s.tracer || s.tracer.runId !== 'main-trace-' + activeScenario) {
+        s.tracer = Forensics.createTracer({ enabled: true, runId: 'main-trace-' + activeScenario });
+      }
+      s.diagEnabled = true;
+      if (chip) chip.textContent = '探针：开 · 已记录 ' + s.tracer.counts.segment + ' 分段 / ' + s.tracer.counts.lap + ' 圈事件';
+    } else {
+      s.tracer = null;
+      s.diagEnabled = false;
+      if (chip) chip.textContent = '探针：关（诊断不参与记账）';
+    }
+  }
+
   // ------------------------------------------------------------- 总渲染
   function renderAll() {
     renderControl();
@@ -612,6 +937,7 @@
     renderAsym();
     renderReplace();
     renderReview();
+    renderForensics();
   }
 
   // ------------------------------------------------------------- 事件绑定
@@ -625,6 +951,7 @@
       stopPlay(); setStatus('已切换胎组，待开始', 'paused');
       activeScenario = sel.value;
       if (!mainSel[activeScenario]) mainSel[activeScenario] = getSession(activeScenario).def.tires[0].id;
+      syncMainDiag();
       renderAll();
     });
 
@@ -651,6 +978,7 @@
       sessions[activeScenario] = TL.createSession(activeScenario);
       mainSel[activeScenario] = sessions[activeScenario].def.tires[0].id;
       delete reviewResults[activeScenario];
+      syncMainDiag();
       setStatus('已复位，可重新开始', 'paused');
       renderAll();
     });
@@ -782,10 +1110,35 @@
       reader.readAsText(file);
     });
 
+    // 维修追查页
+    $('#fg-btn-run').addEventListener('click', () => { runForensics(); });
+    $('#fg-btn-replay').addEventListener('click', () => {
+      const R = runForensics();
+      if (R) {
+        const box = $('#fg-handoff');
+        box.classList.remove('fg-flash');
+        void box.offsetWidth;
+        box.classList.add('fg-flash');
+      }
+    });
+    $('#fg-btn-regression').addEventListener('click', () => {
+      const R = runForensics();
+      if (R) {
+        const box = $('#fg-regression');
+        box.classList.remove('fg-flash');
+        void box.offsetWidth;
+        box.classList.add('fg-flash');
+      }
+    });
+    $('#fg-btn-export').addEventListener('click', exportLedger);
+    $('#chk-main-diag').addEventListener('change', syncMainDiag);
+
     // 窗口尺寸变化重绘
     let resizeTimer = null;
     window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(renderAll, 180); });
 
+    // 首帧前自动完成一次完整追查，打开「维修追查」页即见结论
+    runForensics();
     renderAll();
     // 打开即进入混合软硬胎试车组并自动开始，满足“打开就能开始”
     setTimeout(() => { if (!player.timer) startInfinite(); }, 600);

@@ -35,6 +35,7 @@
       <button class="tab" data-tab="asym">左右互换</button>
       <button class="tab" data-tab="replace">身份替换复测</button>
       <button class="tab" data-tab="review">复核工作台</button>
+      <button class="tab" data-tab="forensics">维修追查</button>
     </nav>
   </div>
 </header>
@@ -53,6 +54,7 @@
           <li><b>读历史</b>：点击车辆图轮位或台账行选中轮胎，右侧读出该胎的里程、滑移功、载荷、温度史与可逆/不可逆分解。</li>
           <li><b>局内目标</b>：完成圈数、台账、换位、热恢复、独立复核五项，得分按各轮胎负荷历史解释。</li>
           <li><b>专题实验</b>：顶部三个实验页给出引导流程与裁决；<b>复核工作台</b>载入练习场景后用独立方法重推并比对。</li>
+          <li><b>维修追查</b>：第 6 个页签串联维修交接单（RFID）、轮胎身份与求值缓存，复现「交换两轮后旧磨损重新出现」，给出随胎账本、热模型开关分离、探针链路、前后轮数据交换首异常、赛道最大变化点与不对称回归；复跑工具 <code>node tools/investigate.js</code>。</li>
         </ol>
       </details>
     </div>
@@ -96,6 +98,16 @@
           <button class="btn btn-sm btn-warn" id="btn-cool-laps" type="button">跑 3 冷却圈</button>
         </div>
         <div class="ctl-hint">换位 / 换胎后，里程、滑移功与磨损仍记在 tireId 身份下；轮位只表示当前挂载。</div>
+      </div>
+      <div class="ctl-group">
+        <label>磨耗诊断记录（可开关 · 纯观察探针）</label>
+        <div class="switch-row">
+          <label class="switch" title="开启后把本次试车的驾驶输入、关键中间量与最终轮胎负荷历史写入诊断事件流；关闭时数值路径完全不变">
+            <input type="checkbox" id="chk-main-diag">
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </label>
+          <span class="ctl-hint" id="main-diag-state" style="margin:0">探针：关（诊断不参与记账）</span>
+        </div>
       </div>
     </div>
 
@@ -311,6 +323,82 @@ node tools/generate_data.js</pre>
       </div>
     </div>
   </section>
+
+  <!-- ============================================================ 维修追查 -->
+  <section id="tab-forensics" class="tab-panel">
+    <div class="card exp-hero fg-hero">
+      <div>
+        <h2>维修追查 · 换胎 / 换位后旧磨损为什么重新出现</h2>
+        <p>以 <b>按胎号（tireId + RFID）重建的磨耗史</b>为权威参照，串联三类证据：<b>维修交接记录</b>（<code>data/maintenance_records.json</code>，MIX-MNT-20261203-01：混合组第 4 圈后仅交换 FR⇄RL 两轮，双胎 RFID 交接）、<b>轮胎标识</b>、<b>求值缓存键</b>。复跑工具保留在 <code>node tools/investigate.js</code>，结构化工件写入 <code>reports/</code>。</p>
+        <div class="fg-controls">
+          <label class="fg-check" title="挂载 js/diagnostics.js 的 Tracer，记录每条分段的驾驶输入/关键中间量与圈末记录、最终负荷历史">
+            <input type="checkbox" id="fg-chk-diag" checked> 诊断记录探针
+          </label>
+          <label class="fg-check" title="取消后以 thermalEnabled=false 同输入重跑：温度史冻结、温度磨损因子取 1.0，用于分离缓存错位与短时温度影响">
+            <input type="checkbox" id="fg-chk-thermal" checked> 热模型（关闭可分离温度影响）
+          </label>
+          <button class="btn btn-primary" id="fg-btn-run" type="button">🔍 一键完整追查</button>
+          <button class="btn" id="fg-btn-replay" type="button">↻ 回放 FR⇄RL 两轮交换</button>
+          <button class="btn" id="fg-btn-regression" type="button">🧪 不对称身份回归</button>
+          <button class="btn btn-ghost" id="fg-btn-export" type="button">⬇ 导出随胎账本 JSON</button>
+        </div>
+        <div class="ctl-hint" id="fg-status">页面载入后已自动执行一次完整追查；调整开关后点「一键完整追查」可按新选项重跑（同种子同输入，结果确定性）。</div>
+      </div>
+    </div>
+
+    <div id="fg-verdict" class="verdict-banner info"></div>
+    <ul class="check-list fg-checks" id="fg-checks"></ul>
+
+    <div class="dashboard two-col">
+      <div class="card">
+        <div class="card-h"><h2>① 维修交接链 · 反查错误轮位及其适用范围</h2><span class="card-tag">记录 ↔ RFID ↔ 动作日志</span></div>
+        <div id="fg-handoff"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>② 第一个异常位置（诊断探针标记）</h2><span class="card-tag">L5 · 右前 FR</span></div>
+        <div id="fg-first-anomaly"></div>
+      </div>
+    </div>
+
+    <div class="card chart-card">
+      <div class="card-h"><h2>③ 求值缓存对照：slot 键旧磨损重现 vs tireId 键修复</h2><span class="card-tag">FR / RL 累计磨损 mm · 虚线为权威台账</span></div>
+      <canvas id="fg-cache-chart" class="chart chart-tall"></canvas>
+      <div id="fg-cache-table" class="table-wrap" style="margin-top:10px"></div>
+    </div>
+
+    <div class="dashboard two-col">
+      <div class="card">
+        <div class="card-h"><h2>④ 关闭热模型重测：分离缓存错位与短时温度</h2><span class="card-tag">同一条驾驶输入</span></div>
+        <div id="fg-thermal"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>⑤ 探针禁用等价性 · 输入→中间量→负荷历史链路</h2><span class="card-tag">观察性探针</span></div>
+        <div id="fg-probe-off"></div>
+        <div id="fg-trace" class="fg-trace"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>⑥ 交换前后轮数据：找出首个不合理磨耗区间</h2><span class="card-tag">磨损律口径 + 台账链口径</span></div>
+      <div id="fg-axle-audit"></div>
+    </div>
+
+    <div class="card chart-card">
+      <div class="card-h"><h2>⑦ 同输入重跑 · 沿赛道 20 分段（0–4000 m）结果变化最大地点</h2><span class="card-tag">每段 200 m · mm</span></div>
+      <div id="fg-track-max" class="fg-track-max"></div>
+      <div id="fg-track-bars" class="fg-track-bars"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>⑧ 回归条件：左右互换磨损不对称的胎</h2><span class="card-tag">核验磨损随轮胎身份迁移</span></div>
+      <div id="fg-regression"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>⑨ 保存随轮走的磨耗账本（记账主键 tireId / RFID）</h2><span class="card-tag">交换后历史不拆不改</span></div>
+      <div id="fg-ledger" class="table-wrap"></div>
+    </div>
+  </section>
 </main>
 
 <footer class="footer">
@@ -321,7 +409,9 @@ node tools/generate_data.js</pre>
 <script src="js/core.js"></script>
 <script src="js/review.js"></script>
 <script src="js/charts.js"></script>
+<script src="js/diagnostics.js"></script>
 <script src="data/practice_scenario.js"></script>
+<script src="data/maintenance_records.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
