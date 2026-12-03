@@ -1,0 +1,19 @@
+{
+  "name": "tire-wear-identity-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "轮胎磨耗身份实验室：混合软硬胎试车组图形入口、热衰减温度史裁决、左右不对称身份迁移、里程随胎复核",
+  "scripts": {
+    "start": "bash start.sh",
+    "serve": "python3 -m http.server 8080",
+    "open": "python3 -m http.server 8080",
+    "gen": "node tools/generate_data.js",
+    "test": "node tests/check.js && node tests/ui_smoke.js",
+    "ui-smoke": "node tests/ui_smoke.js",
+    "verify": "python3 tools/verify_review.py",
+    "all": "node tools/generate_data.js && node tests/check.js && node tests/ui_smoke.js && python3 tools/verify_review.py"
+  },
+  "engines": {
+    "node": ">=16"
+  }
+}
